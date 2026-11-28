@@ -1,6 +1,6 @@
 # OpenVPN-WebAdmin
 
-## Release BETA 2.0.0
+## Release 2.0.x
 
 **Tout vient à point à qui sait attendre !**
 
@@ -62,6 +62,8 @@ Cela comprend :
 - Thèmes de connexion configurables
 
 L'interface utilisateur repose sur AdminLTE 3.2.0 et Bootstrap.
+
+Le tableau de bord administrateur affiche le nombre de connexions et le trafic reçu, envoyé et total du mois courant de la base de données en Go (1 Go = 1024³ octets). Les connexions sont attribuées selon leur heure de début ; le script de déconnexion actualise le trafic à la fin de la connexion, les valeurs des connexions en cours ne sont donc pas à jour.
 
 ### Gestion des utilisateurs et des clients
 
@@ -146,7 +148,7 @@ Un serveur de base de données et un serveur web déjà existants peuvent égale
 
 Les éléments suivants sont nécessaires pour l'installation :
 
-- Un système Linux basé sur Debian pris en charge, avec la gestion des paquets APT.
+- Debian 13 avec la gestion des paquets APT.
 - Les droits root pendant l'installation.
 - PHP avec les extensions PHP nécessaires.
 - MariaDB ou MySQL.

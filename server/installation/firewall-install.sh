@@ -14,12 +14,22 @@
 # @copyright 2026 OpenVPN-WebAdmin
 # @link			https://github.com/Wutze/OpenVPN-WebAdmin
 # @see				Internal Documentation ~/doc/
-# @version		2.0.0
+# @version		2.0.1
 # @todo			new issues report here please https://github.com/Wutze/OpenVPN-WebAdmin/issues
 
-# MySQL credentials
-DBHOST='db2.home'
-DBPORT='3306'
-DBUSER='ovpn-admin'
-DBPASS='ovpn-admin'
-DBNAME='ovpn-admin'
+# shellcheck disable=SC1091
+# shellcheck disable=SC2034
+
+set -euo pipefail
+
+git clone --branch ovpn2 --single-branch https://github.com/Wutze/bifroest2.git /opt/firewall
+
+echo ""
+echo "Firewall clone completed."
+echo "now:"
+echo "cd /opt/firewall"
+echo "./setup-ovpn-fw.sh"
+echo "./setup-system.sh"
+echo ""
+echo "Follow the above steps to complete the firewall setup."
+echo ""

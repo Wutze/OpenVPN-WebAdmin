@@ -24,12 +24,6 @@ Du möchtest den gleich den Stand der aktuellsten Version, dann nutze dieses Scr
 bash <(wget -qO- 'https://github.com/Wutze/OpenVPN-WebAdmin/raw/refs/heads/main/setup.sh')
 ```
 
-Du möchtest das **Release 2.0.0 laden**, dann nutze dieses Script
-
-```bash
-bash <(wget -qO- 'https://github.com/Wutze/OpenVPN-WebAdmin/raw/refs/tags/2.0.0/setup.sh')
-```
-
 Das Setup ist mehrsprachig aufgebaut.
 
 Folge den Fragen und Anweisungen. Zunächst wird das OpenVPN-WebAdmin-Frontend installiert. Aktuell wurde nur die Konfiguration für Apache getestet. Die Unterstützung für Nginx wird folgen.
@@ -41,6 +35,8 @@ Beim Setup kannst du die automatische Versionsprüfung aktivieren oder deaktivie
 Die installierte Version wird anhand des höchsten Versionsschlüssels in `storage/updates/setup-status.json` bestimmt. Fehlt die Datei oder ist sie ungültig, wird kein Update-Hinweis angezeigt.
 
 Sobald das Setup erfolgreich abgeschlossen und der Apache-Webserver konfiguriert wurde, kannst du dich mit den zuvor eingegebenen Zugangsdaten anmelden.
+
+Ganz am Ende wird auf das Setup `firewall-install.sh` verwiesen. Ich würde dir das empfehlen, da damit automatisch Routing und Schnittstellen definiert werden. Du kannst das natürlich auch von Hand machen, es ist dir ü+berlassen. Kleiner Hinweis, die `firewall.conf` muss vermutlich auf deine Netzwerkschnittstellen angepasst werden.
 
 ![OpenVPN-WebAdmin Setup](../img/setup-demo.gif)
 
@@ -86,7 +82,7 @@ Deine Konfigurationen werden dabei nicht verändert. Auch deine eigene `style.cs
 
 Beim Update kannst du zwischen dem zwischengespeicherten Release und dem neuesten Stand eines Branches wählen. Das Update fragt DNS nicht erneut ab und verwendet auch einen älteren gültigen Cache-Eintrag. Fehlt der Cache oder enthält er keine gültige Version, wird nach Hinweis der neueste Stand des gewählten Branches verwendet; eine beschädigte JSON-Datei wird entfernt. Das Release muss als Git-Tag `X.Y.Z` vorhanden sein; bei „latest“ bestimmt das letzte erreichbare Versions-Tag die Zielversion. Wenn das benötigte Git-Tag oder der Versionsstand nicht ermittelt werden kann, wird abgebrochen.
 
-Der Migrationsstatus liegt in `storage/updates/setup-status.json`. Nur bei einer Neuinstallation wird die Git-Startversion eingetragen. Beim Update wird eine vorhandene Statusdatei unter dem früheren Pfad `storage/update/setup-status.json` übernommen; existieren beide Dateien, muss der Konflikt vor dem Update geklärt werden. Fehlt der Status, muss er vor dem Update wiederhergestellt werden. Versionsordner unter `server/installation/migrations/` enthalten gegebenenfalls nummerierte `*.update.sql`-Dateien, die in Versions- und Nummernreihenfolge ausgeführt und nach Erfolg einzeln im Status vermerkt werden. Ohne SQL-Migrationen ist keine Datenbankverbindung nötig. Die Versionsdokumentation unter `doc/versions/` steuert die Migration nicht.
+Der Migrationsstatus liegt in `storage/updates/setup-status.json`. Bei einer Neuinstallation wird die Git-Startversion eingetragen. Fehlt bei einer älteren Installation der Status, fragt das Update einmalig nach der installierten Ausgangsversion und verlangt eine Bestätigung. Sie muss dem tatsächlichen Software- und Datenbankstand entsprechen, damit Migrationen nicht übersprungen oder wiederholt werden. Eine vorhandene Statusdatei unter dem früheren Pfad `storage/update/setup-status.json` wird übernommen; existieren beide Dateien, muss der Konflikt vor dem Update geklärt werden. Versionsordner unter `server/installation/migrations/` enthalten gegebenenfalls nummerierte `*.update.sql`-Dateien, die in Versions- und Nummernreihenfolge ausgeführt und nach Erfolg einzeln im Status vermerkt werden. Ohne SQL-Migrationen ist keine Datenbankverbindung nötig. Die Versionsdokumentation unter `doc/versions/` steuert die Migration nicht.
 
 Bei einem Migrationsfehler stoppt das Update. Vor einem erneuten Versuch müssen Datenbank und Statusdatei geprüft werden: insbesondere können MySQL/MariaDB-DDL-Anweisungen bereits ausgeführt sein, wenn eine SQL-Datei teilweise fehlschlägt oder der Status nicht gespeichert werden kann. Migrationsdateien sollten daher möglichst wiederholbar sein. Ein Downgrade wird nicht unterstützt.
 

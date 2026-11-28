@@ -770,13 +770,13 @@ setup_database() {
 
   if [ "${DB_CREATE_LOCAL}" = "yes" ]; then
     local db_name_sql db_user_sql db_pass_sql
-    db_name_sql="$(sql_escape_single "${DB_NAME}")"
+    db_name_sql="$(printf '%s' "${DB_NAME}" | sed 's/`/``/g')"
     db_user_sql="$(sql_escape_single "${DB_USER}")"
     db_pass_sql="$(sql_escape_single "${DB_PASS}")"
 
-    mysql_root_exec "CREATE DATABASE IF NOT EXISTS \\`${db_name_sql}\\` CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;"
+    mysql_root_exec "CREATE DATABASE IF NOT EXISTS \`${db_name_sql}\` CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;"
     mysql_root_exec "CREATE USER IF NOT EXISTS '${db_user_sql}'@'localhost' IDENTIFIED BY '${db_pass_sql}';"
-    mysql_root_exec "GRANT ALL PRIVILEGES ON \\`${db_name_sql}\\`.* TO '${db_user_sql}'@'localhost';"
+    mysql_root_exec "GRANT ALL PRIVILEGES ON \`${db_name_sql}\`.* TO '${db_user_sql}'@'localhost';"
     mysql_root_exec "FLUSH PRIVILEGES;"
   fi
 
@@ -958,7 +958,8 @@ configure_nginx_webadmin() {
     cat > "${nginx_target}" <<EOF
 server {
     ${listen_ipv4}
-    ${listen_ipv6}
+# IPv6 disabled
+#    ${listen_ipv6}
 
     server_name ${WEBSERVER_SERVER_NAME};
     root ${DEPLOY_DIR}/public;
@@ -1227,6 +1228,9 @@ finish_message() {
   ok "${MSG_DONE:-Setup finished successfully.}"
   info "${MSG_DONE_NEXT:-Restart OpenVPN and your webserver to apply all changes.}"
   info "${MSG_LOG_HINT:-Setup log file}: ${LOG_FILE}"
+  info ""
+  info "${MSG_FIREWALL}"
+  info ""
 }
 
 record_installation_version() {

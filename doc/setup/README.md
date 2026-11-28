@@ -36,7 +36,7 @@ Follow the questions and instructions. The OpenVPN-WebAdmin frontend will be ins
 
 You can choose between several options, which should hopefully be self-explanatory.
 
-The update script can select the cached release tag or the latest commits on a branch. It does not query DNS: if no valid cached version is available, it asks for a branch and uses its latest commits; malformed cache JSON is removed. An older valid cache entry is accepted. The installed Git releases and individual database migrations are recorded in `storage/updates/setup-status.json`, whose highest version is also used for update notices. The start version is recorded only during a new installation. An existing status at the former `storage/update/setup-status.json` path is moved to the new path; if both files exist, resolve the conflict before updating. A missing status must be restored before updating. Versioned migration files are run in order; an update with no migrations does not require a database connection. Release documentation in `doc/versions/` is independent of version detection and database migrations.
+The update script can select the cached release tag or the latest commits on a branch. It does not query DNS: if no valid cached version is available, it asks for a branch and uses its latest commits; malformed cache JSON is removed. An older valid cache entry is accepted. The installed Git releases and individual database migrations are recorded in `storage/updates/setup-status.json`, whose highest version is also used for update notices. A new installation records its Git start version. For an older installation without a status file, the update asks for and confirms the installed start version once; it must match the actual software and database state to avoid skipping or repeating migrations. An existing status at the former `storage/update/setup-status.json` path is moved to the new path; if both files exist, resolve the conflict before updating. Versioned migration files are run in order; an update with no migrations does not require a database connection. Release documentation in `doc/versions/` is independent of version detection and database migrations.
 
 If a migration fails, inspect the database and status before retrying. MySQL/MariaDB DDL may already have taken effect even if a SQL file fails partway through or its status cannot be saved. Downgrades are not supported.
 
@@ -57,6 +57,10 @@ The setup ensures that Easy-RSA and the OpenVPN server are installed. As no keys
 The script will then take a few minutes to complete, as generating the `dh.pem` file in particular can take some time.
 
 Once completed successfully, you will have a working OpenVPN configuration. However, connections to the server will not yet be possible. You still need to create users and generate their keys.
+
+At the very end, the setup references `firewall-install.sh`. I would recommend using it, as it automatically configures routing and network interfaces. Of course, you can also do this manually; it's entirely up to you.
+
+One small note: `firewall.conf` will probably need to be adjusted to match your network interfaces.
 
 ### Creating users
 
