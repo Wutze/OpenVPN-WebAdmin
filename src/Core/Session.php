@@ -19,191 +19,21 @@
 namespace Micro\OpenvpnWebadmin\Core;
 
 use PDO;
-use SessionHandlerInterface;
-use Throwable;
 
 /**
-Session-Handler mit PDO-Backend für Tabelle `sessions2`
-Kompatibel mit Struktur:
-  sesskey   varchar(64)
-  expiry    datetime
-  expireref varchar(250)
-  created   datetime
-  modified  datetime
-  sessdata  longtext
-*/
-class Session implements SessionHandlerInterface
+ * Hilfsmethoden für native PHP-Sessions.
+ */
+class Session
 {
-private PDO $db;
-private string $table = 'sessions2';
-private int $lifetime;
-
-/**
- * Registriert diese Instanz als PHP-Sessionhandler und setzt sichere Cookie-Optionen.
- *
- * @param PDO $db Datenbankverbindung für `sessions2`.
- * @param int $lifetime Cookie- und Session-Laufzeit in Sekunden.
- */
-public function __construct(PDO $db, int $lifetime = 1440)
-    {
-        $this->db = $db;
-        $this->lifetime = $lifetime;
-
-        session_set_save_handler($this, true);
-
-        // Sichere Cookie-Parameter
-        session_set_cookie_params([
-            'lifetime' => $lifetime,
-            'path'     => '/',
-            'domain'   => '',
-            'secure'   => (!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off'),
-            'httponly' => true,
-            'samesite' => 'Strict',
-        ]);
-    }
-
-    // ---------------------------------------------------------------------
-    // SessionHandlerInterface Implementierung
-    // ---------------------------------------------------------------------
-
-/**
- * Akzeptiert das Öffnen des Session-Speichers; PDO benötigt kein separates Öffnen.
- *
- * @param string $savePath Von PHP übergebener Speicherpfad (wird nicht verwendet).
- * @param string $sessionName Von PHP übergebener Sitzungsname (wird nicht verwendet).
- * @return bool True bei Erfolg, sonst false.
- */
-public function open($savePath, $sessionName): bool
-    {
-        return true;
-    }
-
-/**
- * Akzeptiert das Schließen des Session-Speichers; es sind keine Ressourcen freizugeben.
- *
- * @return bool True bei Erfolg, sonst false.
- */
-public function close(): bool
-    {
-        return true;
-    }
-
-/**
- * Liest nicht abgelaufene Sitzungsdaten aus `sessions2`; Datenbankfehler werden protokolliert und als leere Session behandelt.
- *
- * @param string $id PHP-Session-ID als Datenbankschlüssel.
- * @return string|false Rueckgabewert der Funktion.
- */
-public function read($id): string|false
-    {
-        try {
-            $sql = "SELECT sessdata
-                    FROM {$this->table}
-                    WHERE sesskey = :id
-                      AND expiry > NOW()
-                    LIMIT 1";
-            $stmt = $this->db->prepare($sql);
-            $stmt->execute([':id' => $id]);
-            $data = $stmt->fetchColumn();
-
-            return $data ?: '';
-        } catch (Throwable $e) {
-            if (class_exists(Debug::class)) {
-                Debug::logException($e, 'Session read fallback');
-            }
-            return '';
-        }
-    }
-
-/**
- * Ersetzt den Datensatz der Session mit Ablaufzeit, Zeitstempeln und serialisierten Daten.
- *
- * @param string $id PHP-Session-ID.
- * @param string $data Von PHP serialisierte Sessiondaten.
- * @return bool True bei Erfolg, sonst false.
- */
-public function write($id, $data): bool
-    {
-        try {
-            $expiry = date('Y-m-d H:i:s', time() + $this->lifetime);
-            $now    = date('Y-m-d H:i:s');
-
-            $sql = "REPLACE INTO {$this->table}
-                    (sesskey, expiry, expireref, created, modified, sessdata)
-                    VALUES (:id, :expiry, '', :created, :modified, :data)";
-            $stmt = $this->db->prepare($sql);
-
-            return $stmt->execute([
-                ':id'       => $id,
-                ':expiry'   => $expiry,
-                ':created'  => $now,
-                ':modified' => $now,
-                ':data'     => $data
-            ]);
-        } catch (Throwable $e) {
-            if (class_exists(Debug::class)) {
-                Debug::logException($e, 'Session write fallback');
-            }
-            return false;
-        }
-    }
-
-/**
- * Löscht den Datensatz der angegebenen Session; bei Datenbankfehler wird protokolliert und Erfolg signalisiert.
- *
- * @param string $id Zu löschende PHP-Session-ID.
- * @return bool True bei Erfolg, sonst false.
- */
-public function destroy($id): bool
-    {
-        try {
-            $sql = "DELETE FROM {$this->table} WHERE sesskey = :id";
-            $stmt = $this->db->prepare($sql);
-            return $stmt->execute([':id' => $id]);
-        } catch (Throwable $e) {
-            if (class_exists(Debug::class)) {
-                Debug::logException($e, 'Session destroy fallback');
-            }
-            return true;
-        }
-    }
-
-/**
- * Entfernt alle abgelaufenen Sitzungsdatensätze; bei Fehler wird protokolliert und 0 zurückgegeben.
- *
- * @param int $max_lifetime PHP-Parameter der GC-Schnittstelle; die Bereinigung nutzt stattdessen `expiry < NOW()`.
- * @return int|false Rueckgabewert der Funktion.
- */
-public function gc($max_lifetime): int|false
-    {
-        try {
-            $sql = "DELETE FROM {$this->table} WHERE expiry < NOW()";
-            return $this->db->exec($sql);
-        } catch (Throwable $e) {
-            if (class_exists(Debug::class)) {
-                Debug::logException($e, 'Session gc fallback');
-            }
-            return 0;
-        }
-    }
-
-    // ---------------------------------------------------------------------
-    // Statische Hilfsmethoden
-    // ---------------------------------------------------------------------
-
     /**
      * Startet bei Bedarf die native PHP-Session mit striktem Modus und sicheren Cookie-Optionen.
-     * Der übergebene PDO-Handler wird derzeit nicht aktiviert; Fehler beim Start werden von PHP behandelt.
      *
-     * @param PDO $db Datenbankverbindung (aktuell ungenutzt, für den optionalen PDO-Handler vorgesehen).
      * @param int $lifetime Cookie-Laufzeit in Sekunden.
      */
-    public static function start(PDO $db, int $lifetime = 1440): void
+    public static function start(int $lifetime = 1440): void
     {
         if (session_status() === PHP_SESSION_NONE) {
             ini_set('session.use_strict_mode', '1');
-            // Native PHP session as default for reliable login persistence.
-            // The PDO-based session handler can be re-enabled later if needed.
             session_set_save_handler(new \SessionHandler(), true);
             session_set_cookie_params([
                 'lifetime' => $lifetime,

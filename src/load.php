@@ -91,7 +91,7 @@ $db = Database::getInstance($config['db'])->getConnection();
 /**
  * Session starten
  */
-Session::start($db, $config['session']['lifetime']);
+Session::start($config['session']['lifetime']);
 
 /**
  * Sprache laden

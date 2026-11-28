@@ -641,7 +641,7 @@ private function getLoginDiagnostics(): array
             $db = Database::getInstance()->getConnection();
             $out['db_connection'] = 'ok';
 
-            $tables = ['user', 'groupnames', 'sessions2'];
+            $tables = ['user', 'groupnames'];
             $out['tables'] = [];
             foreach ($tables as $table) {
                 try {

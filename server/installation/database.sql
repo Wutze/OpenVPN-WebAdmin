@@ -19,15 +19,6 @@ CREATE TABLE log (
   log_send bigint(20) UNSIGNED NOT NULL DEFAULT 0
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
-CREATE TABLE sessions2 (
-  sesskey varchar(64) NOT NULL,
-  expiry datetime NOT NULL,
-  expireref varchar(250) DEFAULT '',
-  created datetime NOT NULL,
-  modified datetime NOT NULL,
-  sessdata longtext DEFAULT NULL
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
-
 CREATE TABLE login_attempts (
   attempt_key char(64) CHARACTER SET ascii COLLATE ascii_bin NOT NULL,
   attempts int(10) UNSIGNED NOT NULL DEFAULT 0,
@@ -68,9 +59,6 @@ ALTER TABLE groupnames
 ALTER TABLE log
   ADD PRIMARY KEY (log_id),
   ADD KEY idx_user_time (user_name,log_start_time);
-
-ALTER TABLE sessions2
-  ADD PRIMARY KEY (sesskey);
 
 ALTER TABLE user
   ADD PRIMARY KEY (uid),
