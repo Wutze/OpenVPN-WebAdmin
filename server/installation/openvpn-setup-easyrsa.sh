@@ -110,6 +110,15 @@ easyrsa_run() {
   (cd "$EASYRSA_DIR" && EASYRSA_PKI="$PKI_DIR" EASYRSA_BATCH=1 EASYRSA_REQ_CN="${EASYRSA_REQ_CN:-OpenVPN-WebAdmin}" "$EASYRSA_BIN" "$@") >>"${LOG_FILE}" 2>&1
 }
 
+easyrsa_cert_expire_days() {
+  local days="${EASYRSA_CERT_EXPIRE:-}"
+  if [ -z "$days" ]; then
+    days="$(sed -nE 's/^[[:space:]]*set_var[[:space:]]+EASYRSA_CERT_EXPIRE[[:space:]]+([0-9]+)[[:space:]]*$/\1/p' "${EASYRSA_DIR}/vars" | tail -n 1)"
+  fi
+  [[ "$days" =~ ^[0-9]+$ ]] && [ "$days" -gt 0 ] || return 1
+  printf '%s\n' "$days"
+}
+
 easyrsa_require_exact_dates() {
   local help version
   help="$(cd "$EASYRSA_DIR" && EASYRSA_PKI="$PKI_DIR" "$EASYRSA_BIN" help options 2>&1 || true)"
@@ -357,7 +366,7 @@ sync_clients() {
   [ -f "${PKI_DIR}/ca.crt" ] || die "$(printf "$MSG_SETUP_RSA_CA_MISSING" "$PKI_DIR")"
   load_db_config
   ensure_client_dir
-  local rows uid username start_date end_date cert cert_start cert_end desired_start desired_end expired effective_end_date start_sql end_sql timezone snapshot snapshot_status
+  local rows uid username start_date end_date cert cert_start cert_end desired_start desired_end expired effective_end_date start_sql end_sql timezone snapshot snapshot_status validity_days
   timezone="$(detect_system_timezone)" || die "Could not determine the system timezone; refusing to issue certificates with ambiguous date limits."
   if [ -n "${TIMEZONE:-}" ] && [ "$TIMEZONE" != "$timezone" ]; then
     say INFO "System timezone changed from configured ${TIMEZONE}; using detected ${timezone}."
@@ -387,6 +396,9 @@ sync_clients() {
     if [ -n "$end_date" ]; then
       desired_end=$(timezone_end_utc "$timezone" "$end_date") || die "Invalid user_end_date for uid $uid: $end_date"
       effective_end_date="$end_date"
+    elif [ -n "$desired_start" ]; then
+      validity_days="$(easyrsa_cert_expire_days)" || die "Could not determine EASYRSA_CERT_EXPIRE from the environment or ${EASYRSA_DIR}/vars."
+      desired_end=$(date_after_days_utc "$desired_start" "$validity_days") || die "Could not calculate certificate end date for uid $uid."
     else
       effective_end_date=""
     fi
@@ -409,9 +421,8 @@ sync_clients() {
       [ -z "$desired_start" ] || [ "$cert_start" = "$desired_start" ] || matches=0
       [ -z "$desired_end" ] || [ "$cert_end" = "$desired_end" ] || matches=0
       [ "$snapshot_status" -ne 2 ] || matches=0
-      # Without a database end date, use Easy-RSA's configured maximum validity.
-      # Reissue so certificates created with the former one-year default are upgraded.
-      if [ -z "$end_date" ]; then matches=0; fi
+      # For users without individual date limits, reissue certificates from the former one-year default.
+      if [ -z "$end_date" ] && [ -z "$start_date" ]; then matches=0; fi
       if [ "$matches" -eq 1 ]; then
         if [ "$snapshot_status" -eq 1 ]; then
           write_certificate_limit_snapshot "$snapshot" "$start_date" "$end_date" \

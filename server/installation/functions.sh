@@ -73,6 +73,14 @@ one_year_after_timezone_start_utc() {
   date --date="@$((epoch - 1))" -u +%Y%m%d%H%M%SZ
 }
 
+date_after_days_utc() {
+  local start_utc="$1" days="$2" start_date
+  [[ "$days" =~ ^[0-9]+$ ]] && [ "$days" -gt 0 ] || return 1
+  [[ "$start_utc" =~ ^[0-9]{14}Z$ ]] || return 1
+  start_date="${start_utc:0:4}-${start_utc:4:2}-${start_utc:6:2} ${start_utc:8:2}:${start_utc:10:2}:${start_utc:12:2} UTC"
+  TZ=UTC date --date="${start_date} + ${days} days - 1 second" -u +%Y%m%d%H%M%SZ
+}
+
 date_in_timezone() {
   local timezone="$1" epoch="$2"
   TZ="$timezone" date --date="@$epoch" +%F
