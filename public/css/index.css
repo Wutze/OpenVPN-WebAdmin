@@ -570,3 +570,16 @@ textarea.form-control {
     height: 100%;
     width: 100%;
 }
+
+.footer-row {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 0.35em;
+}
+
+.version {
+  color: #ffc107;
+  font-size: 8px;
+  vertical-align: middle; /* Hebt die kleine Schrift optisch auf Zeilenmitte */
+}
