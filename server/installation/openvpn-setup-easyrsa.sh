@@ -99,11 +99,11 @@ prepare_vars() {
     printf 'set_var EASYRSA_REQ_EMAIL %q\n' "$email"
     printf 'set_var EASYRSA_REQ_OU %q\n' "$ou"
     printf 'set_var EASYRSA_REQ_CN %q\n' 'OpenVPN-WebAdmin'
-    printf 'set_var EASYRSA_CERT_EXPIRE %q\n' "$(( (days + 364) / 365 ))"
-    printf 'set_var EASYRSA_CA_EXPIRE %q\n' "$(( (days + 364) / 365 ))"
+    printf 'set_var EASYRSA_CERT_EXPIRE %q\n' "$days"
+    printf 'set_var EASYRSA_CA_EXPIRE %q\n' "$days"
   } > "${EASYRSA_DIR}/vars"
   chmod 0600 "${EASYRSA_DIR}/vars"
-  export EASYRSA_CERT_EXPIRE=$(( (days + 364) / 365 ))
+  export EASYRSA_CERT_EXPIRE="$days"
 }
 
 easyrsa_run() {
@@ -357,7 +357,7 @@ sync_clients() {
   [ -f "${PKI_DIR}/ca.crt" ] || die "$(printf "$MSG_SETUP_RSA_CA_MISSING" "$PKI_DIR")"
   load_db_config
   ensure_client_dir
-  local rows uid username start_date end_date cert cert_start cert_end desired_start desired_end expired effective_end_date cert_end_epoch expected_end_epoch expected_end start_sql end_sql anniversary anniversary_epoch timezone snapshot snapshot_status
+  local rows uid username start_date end_date cert cert_start cert_end desired_start desired_end expired effective_end_date start_sql end_sql timezone snapshot snapshot_status
   timezone="$(detect_system_timezone)" || die "Could not determine the system timezone; refusing to issue certificates with ambiguous date limits."
   if [ -n "${TIMEZONE:-}" ] && [ "$TIMEZONE" != "$timezone" ]; then
     say INFO "System timezone changed from configured ${TIMEZONE}; using detected ${timezone}."
@@ -387,11 +387,6 @@ sync_clients() {
     if [ -n "$end_date" ]; then
       desired_end=$(timezone_end_utc "$timezone" "$end_date") || die "Invalid user_end_date for uid $uid: $end_date"
       effective_end_date="$end_date"
-    elif [ -n "$start_date" ]; then
-      desired_end=$(one_year_after_timezone_start_utc "$timezone" "$start_date") || die "Could not calculate one-year validity for uid $uid"
-      anniversary=$(TZ="$timezone" date --date="$start_date + 1 year" +%F) || die "Could not calculate validity anniversary for uid $uid"
-      anniversary_epoch=$(TZ="$timezone" date --date="$anniversary 00:00:00" +%s) || die "Could not calculate expiration date for uid $uid"
-      effective_end_date=$(date_in_timezone "$timezone" "$((anniversary_epoch - 1))") || die "Could not calculate expiration date for uid $uid"
     else
       effective_end_date=""
     fi
@@ -414,9 +409,9 @@ sync_clients() {
       [ -z "$desired_start" ] || [ "$cert_start" = "$desired_start" ] || matches=0
       [ -z "$desired_end" ] || [ "$cert_end" = "$desired_end" ] || matches=0
       [ "$snapshot_status" -ne 2 ] || matches=0
-      # With no individual date limits, issue a fresh one-year certificate on
-      # every synchronization run, as requested.
-      if [ -z "$start_date" ] && [ -z "$end_date" ]; then matches=0; fi
+      # Without a database end date, use Easy-RSA's configured maximum validity.
+      # Reissue so certificates created with the former one-year default are upgraded.
+      if [ -z "$end_date" ]; then matches=0; fi
       if [ "$matches" -eq 1 ]; then
         if [ "$snapshot_status" -eq 1 ]; then
           write_certificate_limit_snapshot "$snapshot" "$start_date" "$end_date" \
@@ -438,8 +433,7 @@ sync_clients() {
 
     local -a date_opts=()
     [ -z "$desired_start" ] || date_opts+=("--startdate=$desired_start")
-    if [ -n "$desired_end" ]; then date_opts+=("--enddate=$desired_end")
-    else date_opts+=("--days=365"); fi
+    [ -z "$desired_end" ] || date_opts+=("--enddate=$desired_end")
     say INFO "$(printf "$MSG_SETUP_RSA_ISSUE_CLIENT" "$uid" "${username:-$MSG_SETUP_RSA_NO_NAME}")"
     if [ -s "$cert" ]; then
       [ "$EASYRSA_SUPPORTS_EXPIRE" -eq 1 ] || die "This Easy-RSA version cannot archive the previous certificate for uid ${uid}; upgrade Easy-RSA before renewal."
@@ -457,12 +451,6 @@ sync_clients() {
     cert_end=$(cert_time_utc "$cert" enddate) || die "Could not read issued notAfter for uid $uid"
     [ -z "$desired_start" ] || [ "$cert_start" = "$desired_start" ] || die "Easy-RSA issued unexpected notBefore for uid $uid (expected $desired_start, got $cert_start)"
     [ -z "$desired_end" ] || [ "$cert_end" = "$desired_end" ] || die "Easy-RSA issued unexpected notAfter for uid $uid (expected $desired_end, got $cert_end)"
-    if [ -z "$desired_end" ] && [ -z "$start_date" ]; then
-      cert_end_epoch=$(date --date="$cert_start" +%s)
-      expected_end_epoch=$((cert_end_epoch + 365 * 86400))
-      expected_end=$(date --date="@$expected_end_epoch" -u +%Y%m%d%H%M%SZ)
-      [ "$cert_end" = "$expected_end" ] || die "Easy-RSA did not issue the default one-year validity for uid $uid"
-    fi
     install_client_files "$uid"
     write_certificate_limit_snapshot "$snapshot" "$start_date" "$end_date" \
       || die "Could not save the validity snapshot for uid ${uid}."
