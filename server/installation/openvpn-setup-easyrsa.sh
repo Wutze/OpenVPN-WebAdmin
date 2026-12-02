@@ -397,6 +397,7 @@ sync_clients() {
       desired_end=$(timezone_end_utc "$timezone" "$end_date") || die "Invalid user_end_date for uid $uid: $end_date"
       effective_end_date="$end_date"
     elif [ -n "$desired_start" ]; then
+      effective_end_date=""
       validity_days="$(easyrsa_cert_expire_days)" || die "Could not determine EASYRSA_CERT_EXPIRE from the environment or ${EASYRSA_DIR}/vars."
       desired_end=$(date_after_days_utc "$desired_start" "$validity_days") || die "Could not calculate certificate end date for uid $uid."
     else
