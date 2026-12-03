@@ -14,7 +14,7 @@
 # @copyright 2026 OpenVPN-WebAdmin
 # @link			https://github.com/Wutze/OpenVPN-WebAdmin
 # @see				Internal Documentation ~/doc/
-# @version		2.0.0
+# @version		2.0.4
 # @todo			new issues report here please https://github.com/Wutze/OpenVPN-WebAdmin/issues
 
 # shellcheck disable=SC1091
@@ -842,6 +842,8 @@ deploy_openvpn_scripts() {
   chown -R root:root "${OPENVPN_SCRIPTS_DIR}"
   chmod 0750 "${OPENVPN_SCRIPTS_DIR}"/*.sh
   mkdir -p /etc/openvpn/ccd
+  chown root:root /etc/openvpn/ccd
+  chmod 0755 /etc/openvpn/ccd
 
   ok "${MSG_OPENVPN_DONE:-OpenVPNserver preparation done. See next steps in INSTALL.md}"
 }

@@ -14,7 +14,7 @@
 # @copyright 2026 OpenVPN-WebAdmin
 # @link			https://github.com/Wutze/OpenVPN-WebAdmin
 # @see				Internal Documentation ~/doc/
-# @version		2.0.0
+# @version		2.0.4
 # @todo			new issues report here please https://github.com/Wutze/OpenVPN-WebAdmin/issues
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
@@ -71,14 +71,6 @@ one_year_after_timezone_start_utc() {
   anniversary="$(TZ="$timezone" date --date="$date_value + 1 year" +%F)" || return 1
   epoch="$(TZ="$timezone" date --date="$anniversary 00:00:00" +%s)" || return 1
   date --date="@$((epoch - 1))" -u +%Y%m%d%H%M%SZ
-}
-
-date_after_days_utc() {
-  local start_utc="$1" days="$2" start_date
-  [[ "$days" =~ ^[0-9]+$ ]] && [ "$days" -gt 0 ] || return 1
-  [[ "$start_utc" =~ ^[0-9]{14}Z$ ]] || return 1
-  start_date="${start_utc:0:4}-${start_utc:4:2}-${start_utc:6:2} ${start_utc:8:2}:${start_utc:10:2}:${start_utc:12:2} UTC"
-  TZ=UTC date --date="${start_date} + ${days} days - 1 second" -u +%Y%m%d%H%M%SZ
 }
 
 date_in_timezone() {
@@ -227,7 +219,8 @@ load_language() {
 choose_language() {
   local auto_lang="" lang_file lang_code lang_label lang_num="" i
   local -a language_args=() language_codes=()
-  local locale="${LANG%%.*}"
+  local locale="${LANG:-}"
+  locale="${locale%%.*}"
 
   shopt -s nullglob
   local -a language_files=("${LANG_DIR}"/*)
@@ -253,6 +246,15 @@ choose_language() {
   # Establish a fallback translation set before rendering prompts. Languages
   # may not yet contain every message key; the selected file overrides these.
   load_language "${auto_lang}"
+
+  # Non-interactive callers set LANGUAGE_PROMPT=0 to use the detected language,
+  # or the language given in LANG_FORCE, without showing the selection menu.
+  if [ "${LANGUAGE_PROMPT:-1}" = 0 ]; then
+    LANG_CHOICE="${auto_lang}"
+    if [ -n "${LANG_FORCE:-}" ] && [[ " ${language_codes[*]} " == *" ${LANG_FORCE} "* ]]; then LANG_CHOICE="${LANG_FORCE}"; fi
+    load_language "${LANG_CHOICE}"
+    return 0
+  fi
 
   local lang_num=""
   show_section "${MSG_SECTION_LANGUAGE:-Language}"

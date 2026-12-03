@@ -14,7 +14,7 @@
 # @copyright 2026 OpenVPN-WebAdmin
 # @link			https://github.com/Wutze/OpenVPN-WebAdmin
 # @see				Internal Documentation ~/doc/
-# @version		2.0.0
+# @version		2.0.4
 # @todo			new issues report here please https://github.com/Wutze/OpenVPN-WebAdmin/issues
 
 # shellcheck disable=SC2034
@@ -108,15 +108,6 @@ prepare_vars() {
 
 easyrsa_run() {
   (cd "$EASYRSA_DIR" && EASYRSA_PKI="$PKI_DIR" EASYRSA_BATCH=1 EASYRSA_REQ_CN="${EASYRSA_REQ_CN:-OpenVPN-WebAdmin}" "$EASYRSA_BIN" "$@") >>"${LOG_FILE}" 2>&1
-}
-
-easyrsa_cert_expire_days() {
-  local days="${EASYRSA_CERT_EXPIRE:-}"
-  if [ -z "$days" ]; then
-    days="$(sed -nE 's/^[[:space:]]*set_var[[:space:]]+EASYRSA_CERT_EXPIRE[[:space:]]+([0-9]+)[[:space:]]*$/\1/p' "${EASYRSA_DIR}/vars" | tail -n 1)"
-  fi
-  [[ "$days" =~ ^[0-9]+$ ]] && [ "$days" -gt 0 ] || return 1
-  printf '%s\n' "$days"
 }
 
 easyrsa_require_exact_dates() {
@@ -341,6 +332,10 @@ renew_server() {
   days=$(ask_prefill "$MSG_SETUP_RSA_VALIDITY_DAYS" '3650')
   [[ "$days" =~ ^[0-9]+$ ]] && [ "$days" -gt 0 ] || die "$MSG_SETUP_RSA_VALIDITY_INVALID"
   export EASYRSA_CERT_EXPIRE="$days"
+  openssl x509 -in "${PKI_DIR}/ca.crt" -checkend 0 -noout >/dev/null 2>&1 \
+    || die "The CA certificate ${PKI_DIR}/ca.crt has expired; a new server certificate would be unusable. Run ${SCRIPT_DIR}/openvpn-rebuild-pki.sh to rebuild the PKI."
+  openssl x509 -in "${PKI_DIR}/ca.crt" -checkend $((days * 86400)) -noout >/dev/null 2>&1 \
+    || warn "The CA certificate ends before the new server certificate would (${days} days)."
   # Use a distinct CN so issuing the replacement does not revoke or replace any
   # existing client certificate or require revoking an older server certificate.
   serial=$(date -u +%Y%m%d%H%M%S)
@@ -366,13 +361,26 @@ sync_clients() {
   [ -f "${PKI_DIR}/ca.crt" ] || die "$(printf "$MSG_SETUP_RSA_CA_MISSING" "$PKI_DIR")"
   load_db_config
   ensure_client_dir
-  local rows uid username start_date end_date cert cert_start cert_end desired_start desired_end expired effective_end_date start_sql end_sql timezone snapshot snapshot_status validity_days
+  local rows uid username start_date end_date cert cert_start cert_end desired_start desired_end timezone snapshot snapshot_status now_utc ca_end server_cert server_end default_end
   timezone="$(detect_system_timezone)" || die "Could not determine the system timezone; refusing to issue certificates with ambiguous date limits."
   if [ -n "${TIMEZONE:-}" ] && [ "$TIMEZONE" != "$timezone" ]; then
     say INFO "System timezone changed from configured ${TIMEZONE}; using detected ${timezone}."
   fi
   say INFO "Using system timezone ${timezone} for client certificate date limits."
   easyrsa_require_exact_dates
+  [ "$EASYRSA_SUPPORTS_EXACT_DATES" -eq 1 ] || die "Easy-RSA with --startdate/--enddate support (3.2.2 or newer) is required."
+  now_utc="$(date -u +%Y%m%d%H%M%SZ)"
+  openssl x509 -in "${PKI_DIR}/ca.crt" -checkend 0 -noout >/dev/null 2>&1 \
+    || die "The CA certificate ${PKI_DIR}/ca.crt has expired; run ${SCRIPT_DIR}/openvpn-rebuild-pki.sh to rebuild the PKI before issuing client certificates."
+  ca_end=$(cert_time_utc "${PKI_DIR}/ca.crt" enddate) || die "Could not read the CA certificate end date."
+  server_cert="${OPENVPN_DIR}/server.crt"
+  [ -s "$server_cert" ] || die "Server certificate ${server_cert} is missing."
+  openssl x509 -in "$server_cert" -checkend 0 -noout >/dev/null 2>&1 \
+    || die "The server certificate ${server_cert} has expired; renew it first (client certificates end with the server certificate)."
+  server_end=$(cert_time_utc "$server_cert" enddate) || die "Could not read the server certificate end date."
+  # Users without an individual end date end together with the server certificate, never after the CA.
+  default_end="$server_end"
+  [[ ! "$ca_end" < "$default_end" ]] || default_end="$ca_end"
   rows=$(MYSQL_PWD="$DBPASS" mysql --batch --skip-column-names --raw \
     --host="$DBHOST" --port="$DBPORT" --user="$DBUSER" "$DBNAME" \
     --execute="SELECT uid, user_name, COALESCE(DATE_FORMAT(user_start_date, '%Y-%m-%d'), 'NULL'), COALESCE(DATE_FORMAT(user_end_date, '%Y-%m-%d'), 'NULL') FROM user WHERE user_enable = 1 ORDER BY uid") || die "$MSG_SETUP_RSA_DB_QUERY_FAILED"
@@ -384,8 +392,10 @@ sync_clients() {
     if [ -n "$start_date" ] && [ -n "$end_date" ] && [[ "$start_date" > "$end_date" ]]; then
       die "Invalid user date range for uid ${uid}: start date ${start_date} is after end date ${end_date}."
     fi
-    if { [ -n "$start_date" ] || [ -n "$end_date" ]; } && [ "$EASYRSA_SUPPORTS_EXACT_DATES" -ne 1 ]; then
-      error "$(printf "$MSG_SETUP_RSA_DATES_UNSUPPORTED" "$(printf '%s' "$(cd "$EASYRSA_DIR" && EASYRSA_PKI="$PKI_DIR" "$EASYRSA_BIN" --version 2>&1 || true)" | head -n 1)" "$uid")"
+    if [ -n "$end_date" ] && [[ "$end_date" < "$(TZ="$timezone" date +%F)" ]]; then
+      MYSQL_PWD="$DBPASS" mysql --batch --skip-column-names --raw --host="$DBHOST" --port="$DBPORT" --user="$DBUSER" "$DBNAME" \
+        --execute="UPDATE user SET user_enable = 0 WHERE uid = ${uid} AND user_enable = 1 AND user_end_date = '${end_date}'" || die "$MSG_SETUP_RSA_DB_QUERY_FAILED"
+      say INFO "uid ${uid}: end date ${end_date} has passed; user marked inactive."
       continue
     fi
     cert="${PKI_DIR}/issued/${uid}.crt"
@@ -395,17 +405,20 @@ sync_clients() {
     if [ -n "$start_date" ]; then desired_start=$(timezone_start_utc "$timezone" "$start_date") || die "Invalid user_start_date for uid $uid: $start_date"; fi
     if [ -n "$end_date" ]; then
       desired_end=$(timezone_end_utc "$timezone" "$end_date") || die "Invalid user_end_date for uid $uid: $end_date"
-      effective_end_date="$end_date"
-    elif [ -n "$desired_start" ]; then
-      effective_end_date=""
-      validity_days="$(easyrsa_cert_expire_days)" || die "Could not determine EASYRSA_CERT_EXPIRE from the environment or ${EASYRSA_DIR}/vars."
-      desired_end=$(date_after_days_utc "$desired_start" "$validity_days") || die "Could not calculate certificate end date for uid $uid."
+      if [[ "$desired_end" > "$ca_end" ]]; then
+        say INFO "uid ${uid}: end date ${end_date} is after the CA end; limited to the CA end."
+        desired_end="$ca_end"
+      fi
     else
-      effective_end_date=""
+      desired_end="$default_end"
+    fi
+    # Easy-RSA requires --startdate together with --enddate.
+    [ -n "$desired_start" ] || desired_start="$now_utc"
+    if [[ ! "$desired_start" < "$desired_end" ]]; then
+      error "uid ${uid}: start date ${start_date:-today} is not before the certificate end; skipped."
+      continue
     fi
 
-    expired=0
-    if [ -n "$effective_end_date" ] && [[ "$effective_end_date" < "$(TZ="$timezone" date +%F)" ]]; then expired=1; fi
     cert_start=""; cert_end=""
     if [ -s "$cert" ]; then
       cert_start=$(cert_time_utc "$cert" startdate) || cert_start=""
@@ -419,23 +432,14 @@ sync_clients() {
         snapshot_status=$?
       fi
       local matches=1
-      [ -z "$desired_start" ] || [ "$cert_start" = "$desired_start" ] || matches=0
-      [ -z "$desired_end" ] || [ "$cert_end" = "$desired_end" ] || matches=0
+      [ -z "$start_date" ] || [ "$cert_start" = "$desired_start" ] || matches=0
+      [ "$cert_end" = "$desired_end" ] || matches=0
       [ "$snapshot_status" -ne 2 ] || matches=0
-      # For users without individual date limits, reissue certificates from the former one-year default.
-      if [ -z "$end_date" ] && [ -z "$start_date" ]; then matches=0; fi
+      openssl x509 -in "$cert" -checkend 0 -noout >/dev/null 2>&1 || matches=0
       if [ "$matches" -eq 1 ]; then
         if [ "$snapshot_status" -eq 1 ]; then
           write_certificate_limit_snapshot "$snapshot" "$start_date" "$end_date" \
             || die "Could not save the validity snapshot for uid ${uid}."
-        fi
-        if [ "$expired" -eq 1 ] && { [ -n "$start_date" ] || [ -n "$end_date" ]; } && ! openssl x509 -in "$cert" -checkend 0 -noout >/dev/null 2>&1; then
-          if [ -n "$start_date" ]; then start_sql="user_start_date = '${start_date}'"; else start_sql='user_start_date IS NULL'; fi
-          if [ -n "$end_date" ]; then end_sql="user_end_date = '${end_date}'"; else end_sql='user_end_date IS NULL'; fi
-          MYSQL_PWD="$DBPASS" mysql --batch --skip-column-names --raw --host="$DBHOST" --port="$DBPORT" --user="$DBUSER" "$DBNAME" \
-            --execute="UPDATE user SET user_enable = 0 WHERE uid = ${uid} AND user_enable = 1 AND ${start_sql} AND ${end_sql}" || die "$MSG_SETUP_RSA_DB_QUERY_FAILED"
-          say INFO "uid ${uid}: unchanged individual limit expired; user marked inactive."
-          continue
         fi
         if [ -s "${PKI_DIR}/private/${uid}.key" ]; then install_client_files "$uid"; fi
         say INFO "uid ${uid}: existing certificate matches current limits; unchanged."
@@ -444,8 +448,7 @@ sync_clients() {
     fi
 
     local -a date_opts=()
-    [ -z "$desired_start" ] || date_opts+=("--startdate=$desired_start")
-    [ -z "$desired_end" ] || date_opts+=("--enddate=$desired_end")
+    date_opts+=("--startdate=$desired_start" "--enddate=$desired_end")
     say INFO "$(printf "$MSG_SETUP_RSA_ISSUE_CLIENT" "$uid" "${username:-$MSG_SETUP_RSA_NO_NAME}")"
     if [ -s "$cert" ]; then
       [ "$EASYRSA_SUPPORTS_EXPIRE" -eq 1 ] || die "This Easy-RSA version cannot archive the previous certificate for uid ${uid}; upgrade Easy-RSA before renewal."
@@ -461,8 +464,9 @@ sync_clients() {
     fi
     cert_start=$(cert_time_utc "$cert" startdate) || die "Could not read issued notBefore for uid $uid"
     cert_end=$(cert_time_utc "$cert" enddate) || die "Could not read issued notAfter for uid $uid"
-    [ -z "$desired_start" ] || [ "$cert_start" = "$desired_start" ] || die "Easy-RSA issued unexpected notBefore for uid $uid (expected $desired_start, got $cert_start)"
-    [ -z "$desired_end" ] || [ "$cert_end" = "$desired_end" ] || die "Easy-RSA issued unexpected notAfter for uid $uid (expected $desired_end, got $cert_end)"
+    [ -z "$start_date" ] || [ "$cert_start" = "$desired_start" ] || die "Easy-RSA issued unexpected notBefore for uid $uid (expected $desired_start, got $cert_start)"
+    [ "$cert_end" = "$desired_end" ] || die "Easy-RSA issued unexpected notAfter for uid $uid (expected $desired_end, got $cert_end)"
+    openssl x509 -in "$cert" -checkend 0 -noout >/dev/null 2>&1 || die "The issued certificate for uid $uid is already expired (notAfter $cert_end); check CA, server certificate and user dates."
     install_client_files "$uid"
     write_certificate_limit_snapshot "$snapshot" "$start_date" "$end_date" \
       || die "Could not save the validity snapshot for uid ${uid}."
