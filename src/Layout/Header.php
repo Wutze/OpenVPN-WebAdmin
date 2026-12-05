@@ -18,10 +18,11 @@
 ?>
 <!-- Header.php -->
 <nav class="app-header navbar navbar-expand navbar-white navbar-light px-3">
+    <div class="container-fluid">
     <?php $debugModal = $debugModal ?? null; ?>
     <ul class="navbar-nav">
         <li class="nav-item">
-            <a class="nav-link" data-widget="pushmenu" href="#">
+            <a class="nav-link" data-lte-toggle="sidebar" href="#" role="button" aria-label="Toggle sidebar">
                 <i class="bi bi-list"></i>
             </a>
         </li>
@@ -73,6 +74,7 @@
             </button>
         </li>
     </ul>
+    </div>
 </nav>
 
 <?php if (is_array($debugModal) && !empty($debugModal['enabled'])): ?>
