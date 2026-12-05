@@ -13,7 +13,7 @@
  * @copyright   2025 OpenVPN-WebAdmin
  * @link        https://github.com/Wutze/OpenVPN-WebAdmin
  * @see         Internal Documentation ~/doc/
- * @version     2.0.0
+ * @version     2.1.0
  */
 ?>
 <!-- HtmlHead.php -->
@@ -23,7 +23,7 @@
     <meta charset="UTF-8">
     <title><?= htmlspecialchars(Lang::get('_SITE_TITLE'), ENT_QUOTES, 'UTF-8') ?></title>
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <link rel="stylesheet" href="<?php echo _SITETOOLS ?>/AdminLTE-3.2.0/dist/css/adminlte.min.css">
+    <link rel="stylesheet" href="<?php echo _SITETOOLS ?>/AdminLTE/dist/css/adminlte.min.css">
     <link rel="stylesheet" href="<?php echo _SITETOOLS ?>/bootstrap5/css/bootstrap.min.css">
     <link rel="stylesheet" href="<?php echo _SITETOOLS ?>/bootstrap-table/dist/bootstrap-table.min.css">
     <link rel="stylesheet" href="<?php echo _SITETOOLS ?>/int/bootstrap-icons/font/bootstrap-icons.css">

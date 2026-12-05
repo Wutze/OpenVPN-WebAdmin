@@ -1,6 +1,6 @@
 {
   "name": "openvpn-webadmin-assets-build",
-  "version": "1.0.0",
+  "version": "2.1.0",
   "private": true,
   "description": "Build and package local frontend assets for OpenVPN-WebAdmin",
   "scripts": {
@@ -8,12 +8,12 @@
     "package:tools": "bash ./scripts/build-tools-assets.sh"
   },
   "dependencies": {
-    "admin-lte": "3.2.0",
-    "bootstrap": "5.3.3",
+    "admin-lte": "4.10.4",
+    "bootstrap": "5.3.9",
     "bootstrap-datepicker": "1.10.1",
-    "bootstrap-icons": "1.13.1",
-    "bootstrap-table": "1.25.0",
+    "bootstrap-icons": "1.13.2",
+    "bootstrap-table": "1.28.0",
     "flatpickr": "4.6.13",
-    "jquery": "3.7.1"
+    "jquery": "4.1.0"
   }
 }

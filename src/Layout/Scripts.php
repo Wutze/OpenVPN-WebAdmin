@@ -13,7 +13,7 @@
  * @copyright   2025 OpenVPN-WebAdmin
  * @link        https://github.com/Wutze/OpenVPN-WebAdmin
  * @see         Internal Documentation ~/doc/
- * @version     2.0.0
+ * @version     2.1.0
  */
 ?>
     <!-- zusätzliche Scripte -->
@@ -22,7 +22,7 @@
     <!-- Bootstrap lokal -->
     <script src="<?php echo _SITETOOLS ?>/bootstrap5/js/bootstrap.bundle.min.js"></script>
     <!-- AdminLTE lokal -->
-    <script src="<?php echo _SITETOOLS ?>/AdminLTE-3.2.0/dist/js/adminlte.min.js"></script>
+    <script src="<?php echo _SITETOOLS ?>/AdminLTE/dist/js/adminlte.min.js"></script>
     <!-- Optional: bootstrap-table, datepicker lokal -->
     <script src="<?php echo _SITETOOLS ?>/bootstrap-table/dist/bootstrap-table.min.js"></script>
     <script src="<?php echo _SITETOOLS ?>/int/bootstrap-datepicker/dist/js/bootstrap-datepicker.min.js"></script>

@@ -13,11 +13,11 @@
  * @copyright   2025 OpenVPN-WebAdmin
  * @link        https://github.com/Wutze/OpenVPN-WebAdmin
  * @see         Internal Documentation ~/doc/
- * @version     2.0.0
+ * @version     2.1.0
  */
 ?>
 <!-- Header.php -->
-<nav class="main-header navbar navbar-expand navbar-white navbar-light px-3">
+<nav class="app-header navbar navbar-expand navbar-white navbar-light px-3">
     <?php $debugModal = $debugModal ?? null; ?>
     <ul class="navbar-nav">
         <li class="nav-item">

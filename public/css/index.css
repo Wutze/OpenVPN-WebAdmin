@@ -12,7 +12,7 @@
  * @copyright   2025 OpenVPN-WebAdmin
  * @link        https://github.com/Wutze/OpenVPN-WebAdmin
  * @see         Internal Documentation ~/doc/
- * @version     2.0.0
+ * @version     2.1.0
  */
 
 :root {
@@ -184,7 +184,7 @@ del{
   background-attachment: fixed;
 }
 
-.main-sidebar {
+.app-sidebar {
   background-color: #0d1b2a !important;
   color: #e6edf7 !important;
 }
@@ -222,18 +222,18 @@ del{
   background: linear-gradient(110deg, #1d57a8 0%, #e5e8ec 30%, #c4c9d0 50%, #f0f2f4 65%, #b9bec5 100%) !important;
 }
 
-.main-sidebar .sidebar {
+.app-sidebar .sidebar {
   display: flex;
   flex-direction: column;
 }
 
-.main-sidebar .sidebar > nav {
+.app-sidebar .sidebar > nav {
   display: flex;
   flex: 1;
   flex-direction: column;
 }
 
-.main-sidebar .sidebar > nav > .donate-nav {
+.app-sidebar .sidebar > nav > .donate-nav {
   margin-top: 2px;
 }
 
@@ -249,7 +249,7 @@ del{
   color: #ffffff !important;
 }
 
-.main-header, .main-footer{
+.app-header, .app-footer{
   background: linear-gradient(110deg, #083344, #0a4f5d 62%, #0b7285);
   color: #ffffff !important;
   border-color: rgba(255, 255, 255, 0.18);

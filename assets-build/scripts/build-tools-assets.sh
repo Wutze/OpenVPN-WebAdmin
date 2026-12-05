@@ -60,7 +60,7 @@ main() {
   mkdir -p "${TOOLS_DIR}" "${OUTPUT_DIR}"
 
   # Direct paths used by the app templates
-  copy_tree "${NODE_MODULES_DIR}/admin-lte/dist" "${TOOLS_DIR}/AdminLTE-3.2.0/dist"
+  copy_tree "${NODE_MODULES_DIR}/admin-lte/dist" "${TOOLS_DIR}/AdminLTE/dist"
   copy_tree "${NODE_MODULES_DIR}/bootstrap/dist" "${TOOLS_DIR}/bootstrap5"
   copy_tree "${NODE_MODULES_DIR}/bootstrap-table/dist" "${TOOLS_DIR}/bootstrap-table/dist"
   copy_tree "${NODE_MODULES_DIR}/bootstrap-datepicker/dist" "${TOOLS_DIR}/int/bootstrap-datepicker/dist"

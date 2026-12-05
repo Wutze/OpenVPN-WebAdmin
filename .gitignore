@@ -15,6 +15,7 @@
 /assets-build/node_modules/
 /assets-build/staging/
 /public/tools/*
+/public/toolsdev/*
 
 # intern help files
 /DASH.md

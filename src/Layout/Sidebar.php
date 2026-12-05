@@ -13,7 +13,7 @@
  * @copyright   2025 OpenVPN-WebAdmin
  * @link        https://github.com/Wutze/OpenVPN-WebAdmin
  * @see         Internal Documentation ~/doc/
- * @version     2.0.0
+ * @version     2.1.0
  */
 ?>
 <!-- Sidebar.php -->
@@ -23,8 +23,8 @@ $user = $user ?? null;
 $isAdmin = \Micro\OpenvpnWebadmin\Core\Session::isAdmin();
 $debugEnabled = !empty($debugEnabled);
 ?>
-<aside class="main-sidebar sidebar-dark-primary elevation-4">
-    <a href="<?= htmlspecialchars(Url::op('dashboard'), ENT_QUOTES, 'UTF-8') ?>" class="brand-link">
+<aside class="app-sidebar sidebar-dark-primary elevation-4">
+    <a href="<?= htmlspecialchars(Url::op('dashboard'), ENT_QUOTES, 'UTF-8') ?>" class="sidebar-brand">
         <span class="brand-text font-weight-light"><?= Lang::get('_BRAND_NAME') ?></span>
     </a>
     <div class="sidebar">
