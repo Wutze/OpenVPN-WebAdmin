@@ -36,5 +36,5 @@
     <script src="<?php echo _SITETOOLS ?>/int/flatpickr/dist/l10n/de.js"></script>
 
 </head>
-<body class="hold-transition sidebar-mini">
+<body class="layout-fixed sidebar-expand-lg bg-body-tertiary app-loaded">
     <?php \Micro\OpenvpnWebadmin\Core\Debug::render(); ?>

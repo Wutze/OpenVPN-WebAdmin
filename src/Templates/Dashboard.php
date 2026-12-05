@@ -32,35 +32,35 @@ public function index(): string
         $adminStats = '';
         if (\Micro\OpenvpnWebadmin\Core\Session::isAdmin()) {
             $adminStats = <<<HTML
-  <div class="row g-3 mb-3" id="dashboardAdminStats">
-    <div class="col-sm-6 col-lg-3">
-      <div class="small-box bg-info">
+  <div class="row" id="dashboardAdminStats">
+    <div class="col-lg-3 col-6">
+      <div class="small-box text-bg-primary">
         <div class="inner">
           <h3 id="statLoad">-</h3>
           <p>{$t('_DASH_STAT_LOAD')}</p>
         </div>
-        <div class="icon"><i class="bi bi-speedometer2"></i></div>
+        <div class="small-box-icon"><i class="bi bi-speedometer2"></i></div>
       </div>
     </div>
-    <div class="col-sm-6 col-lg-3">
+    <div class="col-lg-3 col-6">
       <div class="small-box bg-warning">
         <div class="inner">
           <h3 id="statDisk">-</h3>
           <p>{$t('_DASH_STAT_DISK')}</p>
         </div>
-        <div class="icon"><i class="bi bi-hdd-network"></i></div>
+        <div class="small-box-icon"><i class="bi bi-hdd-network"></i></div>
       </div>
     </div>
-    <div class="col-sm-6 col-lg-3">
+    <div class="col-lg-3 col-6">
       <div class="small-box bg-success">
         <div class="inner">
           <h3 id="statUsers">-</h3>
           <p>{$t('_DASH_STAT_USERS')}</p>
         </div>
-        <div class="icon"><i class="bi bi-people-fill"></i></div>
+        <div class="small-box-icon"><i class="bi bi-people-fill"></i></div>
       </div>
     </div>
-    <div class="col-sm-6 col-lg-3">
+    <div class="col-lg-3 col-6">
       <div class="small-box bg-light">
         <div class="inner">
           <h3 id="statConnections">-</h3>
@@ -69,7 +69,7 @@ public function index(): string
           <div>{$t('_DASH_STAT_SENT')}: <span id="statSent">-</span> GB</div>
           <div>{$t('_DASH_STAT_TOTAL')}: <span id="statTotal">-</span> GB</div>
         </div>
-        <div class="icon"><i class="bi bi-globe"></i></div>
+        <div class="small-box-icon"><i class="bi bi-globe"></i></div>
       </div>
     </div>
   </div>
@@ -82,7 +82,7 @@ HTML;
     <div class="col-md-6 col-xl-3">
       <div class="card dashboard-card h-100">
         <div class="card-body">
-          <h5 class="card-title">{$t('_DASH_ACCOUNT_TITLE')}</h5>
+          <h5 class="card-header">{$t('_DASH_ACCOUNT_TITLE')}</h5>
           <p class="card-text">{$t('_DASH_ACCOUNT_TEXT')}</p>
           <a href="{$url('account')}" class="btn btn-outline-primary btn-sm">{$t('_DASH_OPEN')}</a>
         </div>
@@ -91,7 +91,7 @@ HTML;
     <div class="col-md-6 col-xl-3">
       <div class="card dashboard-card h-100">
         <div class="card-body">
-          <h5 class="card-title">{$t('_DASH_PROFILES_TITLE')}</h5>
+          <h5 class="card-header">{$t('_DASH_PROFILES_TITLE')}</h5>
           <p class="card-text">{$t('_DASH_PROFILES_TEXT')}</p>
           <a href="{$url('profiles')}" class="btn btn-outline-primary btn-sm">{$t('_DASH_OPEN')}</a>
         </div>
@@ -100,7 +100,7 @@ HTML;
     <div class="col-md-6 col-xl-3">
       <div class="card dashboard-card h-100">
         <div class="card-body">
-          <h5 class="card-title">{$t('_DASH_USERS_TITLE')}</h5>
+          <h5 class="card-header">{$t('_DASH_USERS_TITLE')}</h5>
           <p class="card-text">{$t('_DASH_USERS_TEXT')}</p>
           <a href="{$url('users')}" class="btn btn-outline-primary btn-sm">{$t('_DASH_OPEN')}</a>
         </div>
@@ -109,7 +109,7 @@ HTML;
     <div class="col-md-6 col-xl-3">
       <div class="card dashboard-card h-100">
         <div class="card-body">
-          <h5 class="card-title">{$t('_DASH_LOGS_TITLE')}</h5>
+          <h5 class="card-header">{$t('_DASH_LOGS_TITLE')}</h5>
           <p class="card-text">{$t('_DASH_LOGS_TEXT')}</p>
           <a href="{$url('logs')}" class="btn btn-outline-primary btn-sm">{$t('_DASH_OPEN')}</a>
         </div>

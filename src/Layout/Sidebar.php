@@ -24,12 +24,12 @@ $isAdmin = \Micro\OpenvpnWebadmin\Core\Session::isAdmin();
 $debugEnabled = !empty($debugEnabled);
 ?>
 <aside class="app-sidebar sidebar-dark-primary elevation-4">
-    <a href="<?= htmlspecialchars(Url::op('dashboard'), ENT_QUOTES, 'UTF-8') ?>" class="sidebar-brand">
-        <span class="brand-text font-weight-light"><?= Lang::get('_BRAND_NAME') ?></span>
+    <a href="<?= htmlspecialchars(Url::op('dashboard'), ENT_QUOTES, 'UTF-8') ?>" class="brand-link">
+        <span class="sidebar-brand"><?= Lang::get('_BRAND_NAME') ?></span>
     </a>
     <div class="sidebar">
         <nav class="mt-2">
-            <ul class="nav nav-pills nav-sidebar flex-column" role="menu">
+            <ul class="nav sidebar-menu flex-column" role="menu">
                 <li class="nav-item">
                     <a href="<?= htmlspecialchars(Url::op('dashboard'), ENT_QUOTES, 'UTF-8') ?>" class="nav-link <?= $activeOp === 'dashboard' ? 'active' : '' ?>">
                         <i class="nav-icon bi bi-speedometer2"></i>
@@ -85,7 +85,7 @@ $debugEnabled = !empty($debugEnabled);
                     <?php endif; ?>
                 <?php endif; ?>
             </ul>
-            <ul class="nav nav-pills nav-sidebar flex-column donate-nav">
+            <ul class="nav sidebar-menu flex-column donate-nav">
                 <li><hr></li>
                 <li class="nav-item">
                     <a href="https://liberapay.com/Wutze/" class="nav-link donate-link" target="_blank" rel="noopener noreferrer">
