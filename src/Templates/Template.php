@@ -97,7 +97,7 @@ public function __construct(string $title = 'WebAdmin', string $content = '', ar
         {$sidebar}
 
     <!-- Inhalt -->
-    <div class="content-wrapper">
+    <div class="content-wrapper app-main">
         <section class="content p-3">
             {$this->content}
         </section>

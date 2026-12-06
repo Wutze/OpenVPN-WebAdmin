@@ -253,13 +253,12 @@ del{
   border-color: rgba(255, 255, 255, 0.18);
 }
 
-.brand-link, .navbar-nav{
-  background-color: rgba(6, 26, 52, 0.72);
+.brand-link {
   text-decoration: none;
   color: #ffffff;
 }
 
-.navbar-light .navbar-nav .nav-link {
+.app-header .navbar-nav, .nav-link {
   color: #ffffff !important;
 }
 

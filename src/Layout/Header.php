@@ -17,66 +17,60 @@
  */
 ?>
 <!-- Header.php -->
-<nav class="app-header navbar navbar-expand navbar-white navbar-light px-3">
+<nav class="app-header navbar navbar-expand bg-body">
     <div class="container-fluid">
-    <?php $debugModal = $debugModal ?? null; ?>
-    <ul class="navbar-nav">
-        <li class="nav-item">
-            <a class="nav-link" data-lte-toggle="sidebar" href="#" role="button" aria-label="Toggle sidebar">
-                <i class="bi bi-list"></i>
-            </a>
-        </li>
-        <li class="nav-item d-none d-sm-inline-block">
-            <a href="<?= htmlspecialchars(Url::op('dashboard'), ENT_QUOTES, 'UTF-8') ?>" class="nav-link"><?= Lang::get('_HOME') ?></a>
-        </li>
-        <?php if (is_array($debugModal) && !empty($debugModal['enabled'])): ?>
-        <li class="nav-item d-none d-sm-inline-block">
-            <button class="btn btn-outline-warning btn-sm ms-2" data-bs-toggle="modal" data-bs-target="#debugModal">
-                <i class="bi bi-bug"></i> Debug
-            </button>
-        </li>
-        <?php endif; ?>
-    </ul>
+        <?php $debugModal = $debugModal ?? null; ?>
+        <ul class="navbar-nav">
+            <li class="nav-item">
+                <a class="nav-link" data-lte-toggle="sidebar" href="#" role="button">
+                    <i class="bi bi-list"></i>
+                </a>
+            </li>
+            <li class="nav-item d-none d-sm-inline-block">
+                <a href="<?= htmlspecialchars(Url::op('dashboard'), ENT_QUOTES, 'UTF-8') ?>" class="nav-link"><?= Lang::get('_HOME') ?></a>
+            </li>
+            <?php if (is_array($debugModal) && !empty($debugModal['enabled'])): ?>
+            <li class="nav-item d-none d-sm-inline-block">
+                <button class="btn btn-outline-warning btn-sm ms-2" data-bs-toggle="modal" data-bs-target="#debugModal">
+                    <i class="bi bi-bug"></i> Debug
+                </button>
+            </li>
+            <?php endif; ?>
+        </ul>
 
-    <ul class="navbar-nav ms-auto">
-        <?php
-        $currentLang = $currentLang ?? Lang::getCurrent();
-        $availableLangs = $availableLangs ?? [Lang::getCurrent()];
-        $meta = Lang::getLanguageMeta($currentLang);
-        ?>
-        <li class="nav-item dropdown me-2">
-            <button class="btn btn-outline-secondary btn-sm dropdown-toggle" data-bs-toggle="dropdown" aria-expanded="false">
-                <?= $meta['flag'] ?>
-                <?= htmlspecialchars($meta['label'], ENT_QUOTES, 'UTF-8') ?>
-            </button>
-            <ul class="dropdown-menu dropdown-menu-end">
-                <?php foreach ($availableLangs as $langCode): ?>
-                    <?php $langMeta = Lang::getLanguageMeta($langCode); ?>
-                    <li>
-                        <a class="dropdown-item<?= $langCode === $currentLang ? ' active' : '' ?>"
-                           href="<?= htmlspecialchars(Url::op('setlang', ['lang' => $langCode]), ENT_QUOTES, 'UTF-8') ?>">
-                            <?= $langMeta['flag'] ?>
-                            <?= htmlspecialchars($langMeta['label'], ENT_QUOTES, 'UTF-8') ?>
-                        </a>
-                    </li>
-                <?php endforeach; ?>
-            </ul>
-        </li>
-        <li class="nav-item me-3 d-flex align-items-center">
-            <span class="small text-muted">
-                <?= htmlspecialchars((string)($user['name'] ?? Lang::get('_UNKNOWN_USER')), ENT_QUOTES, 'UTF-8') ?>
-                (<?= htmlspecialchars((string)(($user['role'] ?? '') !== '' ? $user['role'] : Lang::get('_ROLE_USER')), ENT_QUOTES, 'UTF-8') ?>)
-            </span>
-        </li>
-        <li class="nav-item">
-            <button id="logoutBtn" class="btn btn-outline-danger btn-sm">
-                <i class="bi bi-box-arrow-right"></i> <?= Lang::get('_LOGOUT_LABEL') ?>
-            </button>
-        </li>
-    </ul>
+        <ul class="navbar-nav ms-auto">
+            <?php
+            $currentLang = $currentLang ?? Lang::getCurrent();
+            $availableLangs = $availableLangs ?? [Lang::getCurrent()];
+            $meta = Lang::getLanguageMeta($currentLang);
+            ?>
+            <li class="nav-item dropdown me-2">
+                <button class="btn btn-primary dropdown-toggle" data-bs-toggle="dropdown" aria-expanded="false">
+                    <?= $meta['flag'] ?>
+                    <?= htmlspecialchars($meta['label'], ENT_QUOTES, 'UTF-8') ?>
+                </button>
+                <ul class="dropdown-menu dropdown-menu-end">
+                    <?php foreach ($availableLangs as $langCode): ?>
+                        <?php $langMeta = Lang::getLanguageMeta($langCode); ?>
+                        <li>
+                            <a class="dropdown-item<?= $langCode === $currentLang ? ' active' : '' ?>"
+                            href="<?= htmlspecialchars(Url::op('setlang', ['lang' => $langCode]), ENT_QUOTES, 'UTF-8') ?>">
+                                <?= $langMeta['flag'] ?>
+                                <?= htmlspecialchars($langMeta['label'], ENT_QUOTES, 'UTF-8') ?>
+                            </a>
+                        </li>
+                    <?php endforeach; ?>
+                </ul>
+            </li>
+            <li class="nav-item">
+                <button id="logoutBtn" class="btn btn-primary">
+                    <i class="bi bi-box-arrow-right"></i> <?= Lang::get('_LOGOUT_LABEL') ?>
+                </button>
+            </li>
+        </ul>
     </div>
 </nav>
-
+<!-- modalDebug -->
 <?php if (is_array($debugModal) && !empty($debugModal['enabled'])): ?>
 <?php
 $debugLogContent = (string)($debugModal['debug_log_content'] ?? '');
@@ -190,3 +184,4 @@ if (!is_array($goRequestVars)) {
     </div>
 </div>
 <?php endif; ?>
+<!-- /modalDebug -->
