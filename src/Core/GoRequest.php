@@ -389,6 +389,7 @@ private function downloadProfile(): void
                 'profile download failed (session UID ' . $sessionUid
                     . ', requested UID ' . ($requestedUid ?? 'self')
                     . ', system ' . $system . ')'
+                    . ($e->getPrevious() !== null ? ': ' . $e->getPrevious()->getMessage() : '')
             );
             $this->denyDownload(404);
         }

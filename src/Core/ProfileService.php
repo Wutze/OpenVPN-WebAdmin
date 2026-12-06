@@ -271,8 +271,14 @@ class ProfileService
         $files = [];
         foreach ($suffixes as $name => $suffix) {
             $path = realpath($directory . '/' . $uid . $suffix);
-            if ($path === false || dirname($path) !== $directory || !is_file($path) || !is_readable($path)) {
-                throw new \RuntimeException('client_certificate_file_unavailable:' . $name);
+            if ($path === false) {
+                throw new \RuntimeException('client_certificate_file_unresolved:' . $name);
+            }
+            if (dirname($path) !== $directory) {
+                throw new \RuntimeException('client_certificate_file_outside_directory:' . $name);
+            }
+            if (!is_file($path) || !is_readable($path)) {
+                throw new \RuntimeException('client_certificate_file_unreadable:' . $name);
             }
 
             $content = file_get_contents($path);
