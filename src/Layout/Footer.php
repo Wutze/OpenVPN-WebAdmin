@@ -29,7 +29,7 @@ if (is_array($data)) {
 
 ?>
 <!-- Footer.php -->
-<footer class="app-footer text-center py-1" style="font-size:0.8rem;">
+<footer class="app-footer text-center py-1">
     <div class="container p-0">
         <p class="footer-row mb-0">&copy; <?= date('Y') ?> <?= Lang::get('_BRAND_NAME') ?> <span class="version"><?= htmlspecialchars($letzteVersion, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8') ?></span></p>
     </div>
