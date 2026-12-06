@@ -27,7 +27,7 @@ return [
     '_ROLE_USER' => 'User',
     '_ERROR' => 'Error',
     '_BACK_TO_LOGIN' => 'Back to Login',
-    '_ERROR_PAGE_NOT_FOUND' => 'Error page not found.',
+    '_ERROR_PAGE_NOT_FOUND' => 'Page not found.',
     '_ACCESS_DENIED' => 'Access denied',
     '_ACCESS_DENIED_TEXT' => 'This area is only available for admin users.',
 

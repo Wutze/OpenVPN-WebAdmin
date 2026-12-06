@@ -27,7 +27,7 @@ $message = [
     '_ROLE_USER' => 'User',
     '_ERROR' => 'Fehler',
     '_BACK_TO_LOGIN' => 'Zurueck zum Login',
-    '_ERROR_PAGE_NOT_FOUND' => 'Fehlerseite nicht gefunden.',
+    '_ERROR_PAGE_NOT_FOUND' => 'Seite nicht gefunden.',
     '_ACCESS_DENIED' => 'Zugriff verweigert',
     '_ACCESS_DENIED_TEXT' => 'Dieser Bereich ist nur fuer Admin-Benutzer freigeschaltet.',
 

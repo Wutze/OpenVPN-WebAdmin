@@ -27,7 +27,7 @@ return [
     '_ROLE_USER' => 'Utilisateur',
     '_ERROR' => 'Erreur',
     '_BACK_TO_LOGIN' => 'Retour au login',
-    '_ERROR_PAGE_NOT_FOUND' => 'Page d\'erreur introuvable.',
+    '_ERROR_PAGE_NOT_FOUND' => 'Page introuvable.',
     '_ACCESS_DENIED' => 'Acces refuse',
     '_ACCESS_DENIED_TEXT' => 'Cette zone est reservee aux administrateurs.',
 
