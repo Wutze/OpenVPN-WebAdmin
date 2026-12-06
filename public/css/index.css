@@ -253,6 +253,10 @@ del{
   border-color: rgba(255, 255, 255, 0.18);
 }
 
+.app-footer {
+  font-size: 0.8rem;
+}
+
 .brand-link {
   text-decoration: none;
   color: #ffffff;
