@@ -193,6 +193,35 @@ migrate_status_location() {
   exec {old_lock}>&-
 }
 
+update_tools_assets() {
+  local assets_dir="${SOURCE_DIR}/assets-build"
+  local deploy_script="${assets_dir}/scripts/deploy-tools-assets.sh"
+  local archive_path="${assets_dir}/release/tools-assets.tar.gz"
+  local archive_sha="${assets_dir}/release/tools-assets.tar.gz.sha256"
+  local sitetools tools_dir
+
+  if [ ! -f "${deploy_script}" ] || [ ! -f "${archive_path}" ]; then
+    warn "${MSG_ASSETS_UPDATE_SKIPPED:-No prebuilt frontend asset archive in source; assets not updated.}"
+    return 0
+  fi
+
+  sitetools="$(php -r '$c = require $argv[1]; echo is_array($c) ? (string) ($c["sitetools"] ?? "") : "";' "${DEPLOY_DIR}/config/config.php" 2>>"${LOG_FILE}")" ||
+    fatal "${MSG_ASSETS_CONFIG_READ_FAILED:-Cannot read sitetools from config.php.}"
+  tools_dir="${sitetools#/}"
+  tools_dir="${tools_dir%/}"
+  if [[ ! "${tools_dir}" =~ ^[A-Za-z0-9._-]+(/[A-Za-z0-9._-]+)*$ ]] || [[ "/${tools_dir}/" == *"/../"* ]]; then
+    warn "${MSG_ASSETS_UPDATE_INVALID:-sitetools is not a valid local path; assets not updated}: ${sitetools}"
+    return 0
+  fi
+
+  info "${MSG_ASSETS_UPDATE:-Updating frontend assets in} public/${tools_dir}"
+  if [ -f "${archive_sha}" ]; then
+    TOOLS_DIR_NAME="${tools_dir}" bash "${deploy_script}" "${DEPLOY_DIR}/public" "${archive_path}" "${archive_sha}" >>"${LOG_FILE}" 2>&1
+  else
+    TOOLS_DIR_NAME="${tools_dir}" bash "${deploy_script}" "${DEPLOY_DIR}/public" "${archive_path}" "" >>"${LOG_FILE}" 2>&1
+  fi || fatal "Frontend asset update failed; see ${LOG_FILE}."
+}
+
 deploy_site_update() {
   show_section "${MSG_SECTION_DEPLOY:-Deploy files}"
 
@@ -258,6 +287,8 @@ deploy_site_update() {
     --include='/*.sh' \
     --exclude='*' \
     "${SOURCE_DIR}/server/scripte/" "${OPENVPN_SCRIPTS_DIR}/" >>"${LOG_FILE}" 2>&1
+
+  update_tools_assets
 
   ok "${MSG_UPDATE_DONE:-Application and help documentation update completed.}"
   ok "${MSG_UPDATE_OPENVPN_DONE:-OpenVPN scripts updated; config.sh preserved.}"

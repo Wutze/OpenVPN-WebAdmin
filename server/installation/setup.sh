@@ -400,6 +400,11 @@ validate_inputs() {
   if [[ "${SITETOOLS}" =~ ^https?:// ]]; then
     fatal "${MSG_SITETOOLS_EXTERNAL_FORBIDDEN:-External sitetools URLs are not allowed.}"
   fi
+  SITETOOLS_DIR="${SITETOOLS#/}"
+  SITETOOLS_DIR="${SITETOOLS_DIR%/}"
+  if [[ ! "${SITETOOLS_DIR}" =~ ^[A-Za-z0-9._-]+(/[A-Za-z0-9._-]+)*$ ]] || [[ "/${SITETOOLS_DIR}/" == *"/../"* ]]; then
+    fatal "${MSG_SITETOOLS_INVALID:-Invalid sitetools path. Use a local path like /tools.}"
+  fi
 
   ensure_absolute_path "${SOURCE_DIR}" || fatal "${MSG_PATH_ABSOLUTE_REQUIRED:-Path must be absolute}: ${SOURCE_DIR}"
   ensure_absolute_path "${DEPLOY_DIR}" || fatal "${MSG_PATH_ABSOLUTE_REQUIRED:-Path must be absolute}: ${DEPLOY_DIR}"
@@ -485,10 +490,10 @@ build_and_deploy_tools_assets() {
     info "${MSG_ASSETS_USE_ARCHIVE:-Using prebuilt frontend asset archive}"
     if [ -f "${archive_sha}" ]; then
       run_with_spinner "Deploying frontend assets" \
-        bash "${deploy_script}" "${DEPLOY_DIR}/public" "${archive_path}" "${archive_sha}"
+        env TOOLS_DIR_NAME="${SITETOOLS_DIR}" bash "${deploy_script}" "${DEPLOY_DIR}/public" "${archive_path}" "${archive_sha}"
     else
       run_with_spinner "Deploying frontend assets" \
-        bash "${deploy_script}" "${DEPLOY_DIR}/public" "${archive_path}"
+        env TOOLS_DIR_NAME="${SITETOOLS_DIR}" bash "${deploy_script}" "${DEPLOY_DIR}/public" "${archive_path}"
     fi
     ok "${MSG_ASSETS_DONE:-Frontend assets are ready in /tools.}"
     return 0
@@ -506,7 +511,7 @@ build_and_deploy_tools_assets() {
     _ "${assets_dir}" "${build_script}"
   info "${MSG_ASSETS_DEPLOY:-Deploying frontend assets to public/tools}"
   run_with_spinner "Deploying frontend assets" \
-    bash "${deploy_script}" "${DEPLOY_DIR}/public"
+    env TOOLS_DIR_NAME="${SITETOOLS_DIR}" bash "${deploy_script}" "${DEPLOY_DIR}/public"
 
   ok "${MSG_ASSETS_DONE:-Frontend assets are ready in /tools.}"
 }
@@ -887,8 +892,8 @@ EOF
     cat > "${conf_file}" <<EOF
 Alias ${WEBSERVER_SUBDIR} ${DEPLOY_DIR}/public
 Alias ${WEBSERVER_SUBDIR}/ ${DEPLOY_DIR}/public/
-Alias /tools ${DEPLOY_DIR}/public/tools
-Alias /tools/ ${DEPLOY_DIR}/public/tools/
+Alias /${SITETOOLS_DIR} ${DEPLOY_DIR}/public/${SITETOOLS_DIR}
+Alias /${SITETOOLS_DIR}/ ${DEPLOY_DIR}/public/${SITETOOLS_DIR}/
 
 <Directory ${DEPLOY_DIR}/public>
     Options FollowSymLinks
@@ -904,7 +909,7 @@ EOF
     cat >> "${conf_file}" <<EOF
 </Directory>
 
-<Directory ${DEPLOY_DIR}/public/tools>
+<Directory ${DEPLOY_DIR}/public/${SITETOOLS_DIR}>
     Options FollowSymLinks
     AllowOverride None
     Require all granted
@@ -1007,8 +1012,8 @@ location = ${WEBSERVER_SUBDIR} {
     return 301 ${WEBSERVER_SUBDIR}/;
 }
 
-location /tools/ {
-    alias ${DEPLOY_DIR}/public/tools/;
+location /${SITETOOLS_DIR}/ {
+    alias ${DEPLOY_DIR}/public/${SITETOOLS_DIR}/;
     index index.html;
     try_files \$uri \$uri/ =404;
 }
