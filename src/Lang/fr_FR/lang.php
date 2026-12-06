@@ -42,7 +42,7 @@ return [
 
     '_MENU_DASHBOARD' => 'Tableau de bord',
     '_MENU_ACCOUNT' => 'Mon compte',
-    '_MENU_PROFILES' => 'Telechargements de config',
+    '_MENU_PROFILES' => 'Telecharge config',
     '_MENU_ADMIN' => 'Admin',
     '_MENU_USERS' => 'Utilisateurs',
     '_MENU_LOGS' => 'Journaux',
