@@ -21,7 +21,7 @@ namespace Micro\OpenvpnWebadmin\Templates;
 class Dashboard
 {
 /**
- * Fuehrt index entsprechend der internen Logik aus.
+ * Zeigt den ersten Teil nur dann an, wenn der betreffende Benutzer Admin ist
  *
  * @return string Rueckgabe als Text.
  */
@@ -73,14 +73,14 @@ public function index(): string
       </div>
     </div>
   </div>
+  <hr>
 HTML;
         }
         return <<<HTML
-<div class="container-fluid px-0">
   {$adminStats}
-  <div class="row g-3">
-    <div class="col-md-6 col-xl-3">
-      <div class="card dashboard-card h-100">
+  <div class="row">
+    <div class="col-lg-3 col-6">
+      <div class="card mb-0">
         <div class="card-body">
           <h5 class="card-header">{$t('_DASH_ACCOUNT_TITLE')}</h5>
           <p class="card-text">{$t('_DASH_ACCOUNT_TEXT')}</p>
@@ -88,8 +88,8 @@ HTML;
         </div>
       </div>
     </div>
-    <div class="col-md-6 col-xl-3">
-      <div class="card dashboard-card h-100">
+    <div class="col-lg-3 col-6">
+      <div class="card mb-0">
         <div class="card-body">
           <h5 class="card-header">{$t('_DASH_PROFILES_TITLE')}</h5>
           <p class="card-text">{$t('_DASH_PROFILES_TEXT')}</p>
@@ -97,8 +97,8 @@ HTML;
         </div>
       </div>
     </div>
-    <div class="col-md-6 col-xl-3">
-      <div class="card dashboard-card h-100">
+    <div class="col-lg-3 col-6">
+      <div class="card mb-0">
         <div class="card-body">
           <h5 class="card-header">{$t('_DASH_USERS_TITLE')}</h5>
           <p class="card-text">{$t('_DASH_USERS_TEXT')}</p>
@@ -106,8 +106,8 @@ HTML;
         </div>
       </div>
     </div>
-    <div class="col-md-6 col-xl-3">
-      <div class="card dashboard-card h-100">
+    <div class="col-lg-3 col-6">
+      <div class="card mb-0">
         <div class="card-body">
           <h5 class="card-header">{$t('_DASH_LOGS_TITLE')}</h5>
           <p class="card-text">{$t('_DASH_LOGS_TEXT')}</p>
@@ -116,7 +116,6 @@ HTML;
       </div>
     </div>
   </div>
-</div>
 HTML;
     }
 }
