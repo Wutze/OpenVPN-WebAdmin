@@ -288,9 +288,9 @@ del{
 
 .table thead th,
 .thead-dark th {
-  background-color: #0b3b52 !important;
-  color: #f5fbff !important;
+  color: #f5fbff;
   border-color: #0f4f6f !important;
+  background: linear-gradient(180deg, var(--ovpn-primary), var(--ovpn-primary-strong));
 }
 
 .btn-primary {
