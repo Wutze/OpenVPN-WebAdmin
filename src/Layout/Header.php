@@ -31,7 +31,7 @@
             </li>
             <?php if (is_array($debugModal) && !empty($debugModal['enabled'])): ?>
             <li class="nav-item d-none d-sm-inline-block">
-                <button class="btn btn-outline-warning btn-sm ms-2" data-bs-toggle="modal" data-bs-target="#debugModal">
+                <button class="btn btn-primary btn-outline-warning" data-bs-toggle="modal" data-bs-target="#debugModal">
                     <i class="bi bi-bug"></i> Debug
                 </button>
             </li>
