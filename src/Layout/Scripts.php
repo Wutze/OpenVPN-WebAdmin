@@ -22,7 +22,7 @@
     <!-- Bootstrap lokal -->
     <script src="<?php echo _SITETOOLS ?>/bootstrap5/js/bootstrap.bundle.min.js"></script>
     <!-- AdminLTE lokal -->
-    <script src="<?php echo _SITETOOLS ?>/AdminLTE/dist/js/adminlte.min.js"></script>
+    <script src="<?php echo _SITETOOLS ?>/AdminLTE4/dist/js/adminlte.min.js"></script>
     <!-- Optional: bootstrap-table, datepicker lokal -->
     <script src="<?php echo _SITETOOLS ?>/bootstrap-table/dist/bootstrap-table.min.js"></script>
     <script src="<?php echo _SITETOOLS ?>/int/bootstrap-datepicker/dist/js/bootstrap-datepicker.min.js"></script>
