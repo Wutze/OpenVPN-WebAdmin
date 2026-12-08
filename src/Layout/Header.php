@@ -22,12 +22,12 @@
         <?php $debugModal = $debugModal ?? null; ?>
         <ul class="navbar-nav">
             <li class="nav-item">
-                <a class="nav-link" data-lte-toggle="sidebar" href="#" role="button">
+                <a class="btn btn-primary " data-lte-toggle="sidebar" href="#" role="button">
                     <i class="bi bi-list"></i>
                 </a>
             </li>
             <li class="nav-item d-none d-sm-inline-block">
-                <a href="<?= htmlspecialchars(Url::op('dashboard'), ENT_QUOTES, 'UTF-8') ?>" class="nav-link"><?= Lang::get('_HOME') ?></a>
+                <a href="<?= htmlspecialchars(Url::op('dashboard'), ENT_QUOTES, 'UTF-8') ?>" class="btn btn-primary"><?= Lang::get('_HOME') ?></a>
             </li>
             <?php if (is_array($debugModal) && !empty($debugModal['enabled'])): ?>
             <li class="nav-item d-none d-sm-inline-block">

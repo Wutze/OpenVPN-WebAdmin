@@ -262,8 +262,8 @@ del{
   color: #ffffff;
 }
 
-.app-header .navbar-nav, .nav-link {
-  color: #ffffff !important;
+.app-header .navbar-nav{
+  color: #ffffff;
 }
 
 .content-wrapper {
