@@ -425,6 +425,12 @@ private function downloadProfile(): void
         error_log('[OpenVPN WebAdmin] profile download ' . $event . ': ' . ($json === false ? '{}' : $json));
     }
 
+    /**
+     * Kurzbeschreibung Funktion denyDownload
+     *
+     * @param mixed $status
+     * @return never
+     */
     private function denyDownload(int $status): never
     {
         http_response_code($status);

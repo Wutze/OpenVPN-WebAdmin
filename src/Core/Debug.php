@@ -51,6 +51,11 @@ private static array $buffer = [];
         set_error_handler([self::class, 'handleError']);
     }
 
+    /**
+     * Kurzbeschreibung Funktion getExceptionsLogPath
+     *
+     * @return string
+     */
     public static function getExceptionsLogPath(): string
     {
         return self::$exceptionsLogfile;

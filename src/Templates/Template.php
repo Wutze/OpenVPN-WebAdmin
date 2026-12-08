@@ -118,6 +118,12 @@ HTML;
         return $html;
     }
 
+    /**
+     * Sucht nach neuer Version des OpenVPN-WebAdmin auf dem angegebenen DNS Eintrag
+     * Zeigt dann die "Spinner-Box" nur dem Admin an
+     *
+     * @return string Spinner-Box
+     */
     private function renderVersionNotice(): string
     {
         $config = $GLOBALS['config'] ?? [];
