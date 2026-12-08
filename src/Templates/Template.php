@@ -143,7 +143,7 @@ HTML;
         }
 
         $safeVersion = htmlspecialchars($newerVersion, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
-        return '<div class="spinner-box"style="position:fixed;right:10px;bottom:40px;z-index:99999;padding:6px 10px;border-radius:6px;color:#000;font:12px/1.2 monospace;opacity:.9">'
+        return '<div class="spinner-box" style="position:fixed;right:10px;bottom:40px;z-index:99999;padding:6px 10px;border-radius:6px;color:#000;font:12px/1.2 monospace;opacity:.9">'
             . 'Update available: ' . $safeVersion . '</div>';
     }
 
