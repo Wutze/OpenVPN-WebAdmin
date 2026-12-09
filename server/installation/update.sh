@@ -34,11 +34,25 @@ RELEASE_VERSION=""
 TARGET_VERSION=""
 START_VERSION=""
 
+load_installation_config() {
+  local config_file="/etc/ovpn/ovpn.conf"
+  
+  if [ ! -f "${config_file}" ]; then
+    return 0
+  fi
+  
+  # shellcheck disable=SC1090
+  source "${config_file}" || {
+    warn "Could not load installation configuration from ${config_file}"
+    info "I’m using with the default setup settings"
+  }
+}
+
 collect_update_inputs() {
   show_section "${MSG_SECTION_INPUT:-Update parameters}"
 
-  ask_input SOURCE_DIR "${MSG_SOURCE_DIR:-Local source directory}" "${INSTALL_SOURCE_DIR}"
-  ask_input DEPLOY_DIR "${MSG_DEPLOY_DIR:-WebAdmin target directory}" "${DEFAULT_DEPLOY_DIR}"
+  ask_input SOURCE_DIR "${MSG_SOURCE_DIR:-Local source directory}" "${SOURCE_DIR}"
+  ask_input DEPLOY_DIR "${MSG_DEPLOY_DIR:-WebAdmin target directory}" "${DEPLOY_DIR}"
   ask_input OPENVPN_SCRIPTS_DIR "${MSG_OPENVPN_SCRIPTS_DIR:-OpenVPN scripts directory}" "${DEFAULT_OPENVPN_SCRIPTS_DIR}"
   ask_yes_no UPDATE_SOURCE "${MSG_UPDATE_SOURCE:-Update source repository before deploy}" "yes"
 
@@ -59,10 +73,9 @@ collect_update_inputs() {
       esac
     fi
     if [ "${UPDATE_MODE}" = "latest" ]; then
-      ask_input SOURCE_BRANCH "${MSG_REPO_BRANCH:-Repository branch}" "${INSTALL_REPO_BRANCH}"
+      ask_input SOURCE_BRANCH "${MSG_REPO_BRANCH:-Repository branch}" "${SOURCE_BRANCH}"
     fi
   fi
-
 }
 
 validate_update_inputs() {
@@ -133,6 +146,11 @@ update_source_repo() {
     fatal "Cannot inspect the source worktree."
   [ -z "${worktree_status}" ] || fatal "Source worktree has local changes; refusing to deploy an uncertain release."
 
+  # Store checksums BEFORE git pull
+  local update_sh_before functions_sh_before
+  update_sh_before="$(md5sum "${SCRIPT_DIR}/update.sh" 2>/dev/null | awk '{print $1}' || echo 'none')"
+  functions_sh_before="$(md5sum "${SCRIPT_DIR}/functions.sh" 2>/dev/null | awk '{print $1}' || echo 'none')"
+
   git -C "${SOURCE_DIR}" fetch --all --prune >>"${LOG_FILE}" 2>&1
   if [ "${UPDATE_MODE}" = "release" ]; then
     git -C "${SOURCE_DIR}" fetch origin --tags >>"${LOG_FILE}" 2>&1
@@ -142,6 +160,17 @@ update_source_repo() {
   else
     git -C "${SOURCE_DIR}" checkout "${SOURCE_BRANCH}" >>"${LOG_FILE}" 2>&1
     git -C "${SOURCE_DIR}" pull --ff-only origin "${SOURCE_BRANCH}" >>"${LOG_FILE}" 2>&1
+  fi
+
+  # Check if critical scripts changed AFTER git pull
+  local update_sh_after functions_sh_after
+  update_sh_after="$(md5sum "${SOURCE_DIR}/server/installation/update.sh" 2>/dev/null | awk '{print $1}' || echo 'none')"
+  functions_sh_after="$(md5sum "${SOURCE_DIR}/server/installation/functions.sh" 2>/dev/null | awk '{print $1}' || echo 'none')"
+
+  if [ "${update_sh_before}" != "${update_sh_after}" ] || [ "${functions_sh_before}" != "${functions_sh_after}" ]; then
+    info "Critical scripts have been updated (update.sh or functions.sh)"
+    info "Restarting update process with new scripts..."
+    exec bash "${SOURCE_DIR}/server/installation/update.sh"
   fi
 
   ok "${MSG_REPO_READY:-Source repository is ready.}"
@@ -306,7 +335,7 @@ deploy_site_update() {
 }
 
 main() {
-  load_install_config
+  load_installation_config
   require_root
   LOG_FILE="${LOG_FILE:-/var/log/openvpn-webadmin-update.log}"
   init_log
