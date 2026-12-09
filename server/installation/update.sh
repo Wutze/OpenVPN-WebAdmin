@@ -264,13 +264,13 @@ deploy_site_update() {
     --exclude='/DASH.md' \
     --exclude='/WISHLIST.md' \
     --exclude='/public/tools/' \
+    --exclude='/vendor/' \
     --include='/config/' \
     --include='/doc/*_*/other/' \
     --include='/doc/*_*/system/' \
     --include='/html/' \
     --include='/public/' \
     --include='/src/' \
-    --include='/vendor/' \
     --include='*/' \
     --include='*.php' \
     --include='*.sql' \
