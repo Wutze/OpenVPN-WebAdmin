@@ -28,6 +28,7 @@ source "${SCRIPT_DIR}/functions.sh"
 
 REPO_URL=""
 REPO_BRANCH=""
+REPO_TAG="${OVPN_SETUP_TAG:-}"
 SOURCE_DIR=""
 DEPLOY_DIR=""
 WEB_OWNER=""
@@ -299,7 +300,9 @@ collect_inputs() {
   show_section "${MSG_SECTION_INPUT:-Installation parameters}"
 
   ask_input REPO_URL "${MSG_REPO_URL:-Repository URL}" "${INSTALL_REPO_URL}"
-  ask_input REPO_BRANCH "${MSG_REPO_BRANCH:-Repository branch}" "${INSTALL_REPO_BRANCH}"
+  if [ -z "${REPO_TAG}" ]; then
+    ask_input REPO_BRANCH "${MSG_REPO_BRANCH:-Repository branch}" "${INSTALL_REPO_BRANCH}"
+  fi
   ask_input SOURCE_DIR "${MSG_SOURCE_DIR:-Local source directory}" "${INSTALL_SOURCE_DIR}"
   ask_input DEPLOY_DIR "${MSG_DEPLOY_DIR:-WebAdmin target directory}" "${DEFAULT_DEPLOY_DIR}"
   ask_input WEB_OWNER "${MSG_WEB_OWNER:-Web owner user}" "${DEFAULT_WEB_OWNER}"
@@ -519,7 +522,11 @@ build_and_deploy_tools_assets() {
 show_summary() {
   show_section "${MSG_SECTION_SUMMARY:-Summary}"
   echo " ${MSG_REPO_URL:-Repository URL}: ${REPO_URL}"
-  echo " ${MSG_REPO_BRANCH:-Repository branch}: ${REPO_BRANCH}"
+  if [ -n "${REPO_TAG}" ]; then
+    echo " ${MSG_REPO_TAG:-Repository tag}: ${REPO_TAG}"
+  else
+    echo " ${MSG_REPO_BRANCH:-Repository branch}: ${REPO_BRANCH}"
+  fi
   echo " ${MSG_SOURCE_DIR:-Local source directory}: ${SOURCE_DIR}"
   echo " ${MSG_DEPLOY_DIR:-WebAdmin target directory}: ${DEPLOY_DIR}"
   echo " ${MSG_WEB_OWNER:-Web owner user}: ${WEB_OWNER}:${WEB_GROUP}"
@@ -589,17 +596,27 @@ sync_source_repo() {
     info "${MSG_REPO_UPDATE:-Updating existing source repository}"
     run_with_spinner "Fetching repository updates" \
       git -C "${SOURCE_DIR}" fetch --all --prune
-    run_with_spinner "Checking out branch ${REPO_BRANCH}" \
-      git -C "${SOURCE_DIR}" checkout "${REPO_BRANCH}"
-    run_with_spinner "Pulling branch ${REPO_BRANCH}" \
-      git -C "${SOURCE_DIR}" pull --ff-only origin "${REPO_BRANCH}"
+    if [ -n "${REPO_TAG}" ]; then
+      run_with_spinner "Checking out tag ${REPO_TAG}" \
+        git -C "${SOURCE_DIR}" checkout "tags/${REPO_TAG}"
+    else
+      run_with_spinner "Checking out branch ${REPO_BRANCH}" \
+        git -C "${SOURCE_DIR}" checkout "${REPO_BRANCH}"
+      run_with_spinner "Pulling branch ${REPO_BRANCH}" \
+        git -C "${SOURCE_DIR}" pull --ff-only origin "${REPO_BRANCH}"
+    fi
   elif [ -d "${SOURCE_DIR}" ] && [ -n "$(ls -A "${SOURCE_DIR}" 2>/dev/null)" ]; then
     fatal "${MSG_SOURCE_NOT_EMPTY:-Source directory exists and is not empty}: ${SOURCE_DIR}"
   else
     info "${MSG_REPO_CLONE:-Cloning repository}"
     mkdir -p "$(dirname "${SOURCE_DIR}")"
-    run_with_spinner "Cloning repository" \
-      git clone --branch "${REPO_BRANCH}" "${REPO_URL}" "${SOURCE_DIR}"
+    if [ -n "${REPO_TAG}" ]; then
+      run_with_spinner "Cloning repository with tag ${REPO_TAG}" \
+        git clone --branch "tags/${REPO_TAG}" "${REPO_URL}" "${SOURCE_DIR}"
+    else
+      run_with_spinner "Cloning repository" \
+        git clone --branch "${REPO_BRANCH}" "${REPO_URL}" "${SOURCE_DIR}"
+    fi
   fi
 
   INSTALL_VERSION="$(git_release_version "${SOURCE_DIR}")" || fatal "Cannot determine installation version from an accessible Git release tag."

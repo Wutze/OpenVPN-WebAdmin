@@ -66,4 +66,9 @@ else
   fi
 fi
 
+# If a tag was specified, pass it to the inner setup script via environment variable
+if [ -n "${REPO_TAG}" ]; then
+  export OVPN_SETUP_TAG="${REPO_TAG}"
+fi
+
 exec "${WORK_DIR}/server/installation/setup.sh" "$@"
