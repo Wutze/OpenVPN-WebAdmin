@@ -227,4 +227,35 @@ $message = [
     'HELP_DOC_CLOSE' => 'Schließen',
 ];
 
+
+
+
+
+/**
+ * A custom language file replaces the ‘keys’ with your own values
+ * @var mixed
+ */
+$self = __DIR__ . '/lang.self.php';
+
+if (is_file($self)) {
+    $custom = include $self;
+
+    if (is_array($custom)) {
+        $message = array_replace($message, $custom);
+    }
+}
+
 return $message;
+
+/**
+ * Example for your lang.self.php
+ * copy key and define with your own value
+<?php
+
+return [
+
+    '_HOME' => 'Hello all, here find you -> [HELP_DOC/other/:TEXT]',
+    '_ERROR_PAGE_NOT_FOUND' => 'Page lost',
+
+];
+ */
