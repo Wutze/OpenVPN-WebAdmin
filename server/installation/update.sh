@@ -17,14 +17,15 @@
 # @version		2.0.0
 # @todo			new issues report here please https://github.com/Wutze/OpenVPN-WebAdmin/issues
 
+# shellcheck disable=SC1091
+
 set -euo pipefail
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+SOURCE_DIR="$(cd "${SCRIPT_DIR}/../.." && pwd)"
 
-# shellcheck disable=SC1091
 source "${SCRIPT_DIR}/functions.sh"
 
-SOURCE_DIR="/opt/openvpn-webadmin-src"
 DEPLOY_DIR="/srv/www/openvpn-webadmin"
 UPDATE_SOURCE="yes"
 SOURCE_BRANCH="main"
