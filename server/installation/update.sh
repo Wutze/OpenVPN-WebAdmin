@@ -166,7 +166,7 @@ prepare_update_storage() {
 }
 
 migrate_status_location() {
-  local old="${DEPLOY_DIR}/storage/update/setup-status.json"
+  local old="${SOURCE_DIR}/storage/update/setup-status.json"
   local directory="${DEPLOY_DIR}/storage/updates"
   local status="${directory}/setup-status.json"
   local old_lock new_lock
@@ -287,7 +287,7 @@ deploy_site_update() {
     --exclude='*' \
     "${SOURCE_DIR}/" "${DEPLOY_DIR}/" >>"${LOG_FILE}" 2>&1
 
-  php "${DEPLOY_DIR}/server/installation/migrate.php" --run "${TARGET_VERSION}" \
+  php "${SOURCE_DIR}/server/installation/migrate.php" --run "${TARGET_VERSION}" \
     "${DEPLOY_DIR}/storage/updates/setup-status.json" "${SOURCE_DIR}/server/installation/migrations" >>"${LOG_FILE}" 2>&1 ||
     fatal "Database migration failed; see ${LOG_FILE}. Do not repeat non-idempotent SQL without checking the database."
 

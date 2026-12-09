@@ -1262,7 +1262,7 @@ finish_message() {
 
 record_installation_version() {
   initialize_migration_status \
-    "${DEPLOY_DIR}/server/installation/migrate.php" \
+    "${SOURCE_DIR}/server/installation/migrate.php" \
     "${INSTALL_VERSION}" \
     "${DEPLOY_DIR}/storage/updates/setup-status.json"
 }
