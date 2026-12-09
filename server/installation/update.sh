@@ -24,7 +24,7 @@ SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 # shellcheck disable=SC1091
 source "${SCRIPT_DIR}/functions.sh"
 
-SOURCE_DIR="/opt/openvpn-admin-src"
+SOURCE_DIR="/opt/openvpn-webadmin-src"
 DEPLOY_DIR="/srv/www/openvpn-webadmin"
 UPDATE_SOURCE="yes"
 SOURCE_BRANCH="main"
