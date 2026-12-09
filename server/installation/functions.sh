@@ -543,3 +543,67 @@ run_with_spinner() {
 
     return "${result}"
 }
+
+deploy_tools_assets() {
+  local source_dir="$1"
+  local deploy_dir="$2"
+  local tools_dir_name="$3"
+  local mode="${4:-setup}"
+  
+  local assets_dir="${source_dir}/assets-build"
+  local build_script="${assets_dir}/scripts/build-tools-assets.sh"
+  local deploy_script="${assets_dir}/scripts/deploy-tools-assets.sh"
+  local archive_path="${assets_dir}/release/tools-assets.tar.gz"
+  local archive_sha="${assets_dir}/release/tools-assets.tar.gz.sha256"
+  local public_tools_dir="${deploy_dir}/public/${tools_dir_name}"
+
+  if [ "${mode}" = "update" ]; then
+    if [ ! -f "${deploy_script}" ] || [ ! -f "${archive_path}" ]; then
+      warn "${MSG_ASSETS_UPDATE_SKIPPED:-No prebuilt frontend asset archive in source; assets not updated.}"
+      return 0
+    fi
+    
+    info "${MSG_ASSETS_UPDATE_CLEANUP:-Removing old frontend assets from} public/${tools_dir_name}"
+    rm -rf "${public_tools_dir}" >>"${LOG_FILE}" 2>&1 || true
+    
+    info "${MSG_ASSETS_UPDATE:-Updating frontend assets in} public/${tools_dir_name}"
+  else
+    if [ ! -d "${assets_dir}" ]; then
+      fatal "${MSG_MISSING_DIR:-Missing required directory}: ${assets_dir}"
+    fi
+    if [ ! -f "${deploy_script}" ]; then
+      fatal "${MSG_MISSING_FILE:-Missing required file}: ${deploy_script}"
+    fi
+    
+    if [ -f "${archive_path}" ]; then
+      info "${MSG_ASSETS_USE_ARCHIVE:-Using prebuilt frontend asset archive}"
+    else
+      [ -f "${build_script}" ] || fatal "${MSG_MISSING_FILE:-Missing required file}: ${build_script}"
+      [ "${ASSETS_ALLOW_NPM_FALLBACK}" = "yes" ] || fatal "${MSG_ASSETS_ARCHIVE_MISSING:-Prebuilt asset archive missing and npm fallback is disabled.}"
+      
+      warn "${MSG_ASSETS_ARCHIVE_MISSING_FALLBACK:-Prebuilt asset archive missing. Using npm fallback build.}"
+      ensure_npm_runtime
+      info "${MSG_ASSETS_BUILD:-Building local frontend asset package}"
+      run_with_spinner \
+        "${MSG_ASSETS_BUILD:-Building local frontend asset package}" \
+        bash -c 'cd "$1" && bash "$2"' \
+        _ "${assets_dir}" "${build_script}"
+      info "${MSG_ASSETS_DEPLOY:-Deploying frontend assets to public/tools}"
+    fi
+  fi
+
+  if [ -f "${archive_path}" ]; then
+    if [ -f "${archive_sha}" ]; then
+      run_with_spinner "Deploying frontend assets" \
+        env TOOLS_DIR_NAME="${tools_dir_name}" bash "${deploy_script}" "${deploy_dir}/public" "${archive_path}" "${archive_sha}" >>"${LOG_FILE}" 2>&1
+    else
+      run_with_spinner "Deploying frontend assets" \
+        env TOOLS_DIR_NAME="${tools_dir_name}" bash "${deploy_script}" "${deploy_dir}/public" "${archive_path}" "" >>"${LOG_FILE}" 2>&1
+    fi
+  else
+    run_with_spinner "Deploying frontend assets" \
+      env TOOLS_DIR_NAME="${tools_dir_name}" bash "${deploy_script}" "${deploy_dir}/public" >>"${LOG_FILE}" 2>&1
+  fi || fatal "Frontend asset deployment failed; see ${LOG_FILE}."
+
+  ok "${MSG_ASSETS_DONE:-Frontend assets are ready in /tools.}"
+}

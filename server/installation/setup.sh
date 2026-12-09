@@ -34,7 +34,7 @@ DEPLOY_DIR=""
 WEB_OWNER=""
 WEB_GROUP=""
 LOGIN_THEME=""
-SITETOOLS=""
+SITETOOLS="/tools"
 
 DB_HOST=""
 DB_PORT=""
@@ -57,7 +57,7 @@ WEBSERVER_CONFIGURE="no"
 WEBSERVER_TARGET=""
 WEBSERVER_MODE="standalone"
 WEBSERVER_SUBDIR="/openvpnwebadmin"
-WEBSERVER_SERVER_NAME="_"
+WEBSERVER_SERVER_NAME=""
 ENABLE_REWRITE="no"
 ASSETS_ALLOW_NPM_FALLBACK="yes"
 UPDATE_CHECK="yes"
@@ -122,7 +122,7 @@ edit_single_input() {
         "login2" "login2" \
         "login3" "login3"
       ;;
-    SITETOOLS) ask_input SITETOOLS "${MSG_SITETOOLS:-Local sitetools path (no external URL)}" "${SITETOOLS}" ;;
+#    SITETOOLS) ask_input SITETOOLS "${MSG_SITETOOLS:-Local sitetools path (no external URL)}" "${SITETOOLS}" ;;
     DB_HOST) ask_input DB_HOST "${MSG_DB_HOST:-Database host}" "${DB_HOST}" ;;
     DB_PORT) ask_input DB_PORT "${MSG_DB_PORT:-Database port}" "${DB_PORT}" ;;
     DB_NAME) ask_input DB_NAME "${MSG_DB_NAME:-Database name}" "${DB_NAME}" ;;
@@ -197,7 +197,6 @@ review_inputs_menu() {
       "WEB_OWNER" "$(input_preview WEB_OWNER)" \
       "WEB_GROUP" "$(input_preview WEB_GROUP)" \
       "LOGIN_THEME" "$(input_preview LOGIN_THEME)" \
-      "SITETOOLS" "$(input_preview SITETOOLS)" \
       "DB_HOST" "$(input_preview DB_HOST)" \
       "DB_PORT" "$(input_preview DB_PORT)" \
       "DB_NAME" "$(input_preview DB_NAME)" \
@@ -479,44 +478,7 @@ ensure_npm_runtime() {
 
 build_and_deploy_tools_assets() {
   show_section "${MSG_SECTION_ASSETS:-Frontend assets}"
-
-  local assets_dir="${DEPLOY_DIR}/assets-build"
-  local build_script="${assets_dir}/scripts/build-tools-assets.sh"
-  local deploy_script="${assets_dir}/scripts/deploy-tools-assets.sh"
-  local archive_path="${assets_dir}/release/tools-assets.tar.gz"
-  local archive_sha="${assets_dir}/release/tools-assets.tar.gz.sha256"
-
-  [ -d "${assets_dir}" ] || fatal "${MSG_MISSING_DIR:-Missing required directory}: ${assets_dir}"
-  [ -f "${deploy_script}" ] || fatal "${MSG_MISSING_FILE:-Missing required file}: ${deploy_script}"
-
-  if [ -f "${archive_path}" ]; then
-    info "${MSG_ASSETS_USE_ARCHIVE:-Using prebuilt frontend asset archive}"
-    if [ -f "${archive_sha}" ]; then
-      run_with_spinner "Deploying frontend assets" \
-        env TOOLS_DIR_NAME="${SITETOOLS_DIR}" bash "${deploy_script}" "${DEPLOY_DIR}/public" "${archive_path}" "${archive_sha}"
-    else
-      run_with_spinner "Deploying frontend assets" \
-        env TOOLS_DIR_NAME="${SITETOOLS_DIR}" bash "${deploy_script}" "${DEPLOY_DIR}/public" "${archive_path}"
-    fi
-    ok "${MSG_ASSETS_DONE:-Frontend assets are ready in /tools.}"
-    return 0
-  fi
-
-  [ -f "${build_script}" ] || fatal "${MSG_MISSING_FILE:-Missing required file}: ${build_script}"
-  [ "${ASSETS_ALLOW_NPM_FALLBACK}" = "yes" ] || fatal "${MSG_ASSETS_ARCHIVE_MISSING:-Prebuilt asset archive missing and npm fallback is disabled.}"
-
-  warn "${MSG_ASSETS_ARCHIVE_MISSING_FALLBACK:-Prebuilt asset archive missing. Using npm fallback build.}"
-  ensure_npm_runtime
-  info "${MSG_ASSETS_BUILD:-Building local frontend asset package}"
-  run_with_spinner \
-    "${MSG_ASSETS_BUILD:-Building local frontend asset package}" \
-    bash -c 'cd "$1" && bash "$2"' \
-    _ "${assets_dir}" "${build_script}"
-  info "${MSG_ASSETS_DEPLOY:-Deploying frontend assets to public/tools}"
-  run_with_spinner "Deploying frontend assets" \
-    env TOOLS_DIR_NAME="${SITETOOLS_DIR}" bash "${deploy_script}" "${DEPLOY_DIR}/public"
-
-  ok "${MSG_ASSETS_DONE:-Frontend assets are ready in /tools.}"
+  deploy_tools_assets "${DEPLOY_DIR}" "${DEPLOY_DIR}" "${SITETOOLS_DIR}" "setup"
 }
 
 show_summary() {
@@ -784,6 +746,14 @@ write_runtime_env() {
   if ! grep -q '^DEBUG=' "${env_file}"; then
     echo "DEBUG=false" >> "${env_file}"
   fi
+
+echo
+echo "## Only for Development"
+echo "## Only if the variable DEVELOPMENT is true is the following self defined value read and used"
+echo "## view /src/load.php"
+echo "#DEVELOPMENT=false"
+echo "#SITETOOLS=\"/toolsdev\""
+echo
 
   ok "${MSG_ENV_WRITTEN:-Environment file updated.}: ${env_file}"
 }
