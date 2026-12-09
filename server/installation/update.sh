@@ -36,16 +36,15 @@ START_VERSION=""
 
 load_installation_config() {
   local config_file="/etc/ovpn/ovpn.conf"
-  
+
   if [ ! -f "${config_file}" ]; then
+    warn "Installation configuration not found: ${config_file}"
+    info "Using default setup settings"
     return 0
   fi
-  
+
   # shellcheck disable=SC1090
-  source "${config_file}" || {
-    warn "Could not load installation configuration from ${config_file}"
-    info "I’m using with the default setup settings"
-  }
+  source "${config_file}"
 }
 
 collect_update_inputs() {
