@@ -259,20 +259,45 @@ deploy_site_update() {
     fatal "Migration status is incompatible with the selected target."
 
   rsync -rt \
+    --delete \
     --exclude='/config/config.php' \
     --exclude='/.env' \
     --exclude='/storage/' \
     --exclude='/public/css/self.css' \
     --exclude='*.ovpn' \
+    --exclude='lang.self.php' \
+    --exclude='/.git/' \
+    --exclude='/server/installation/' \
+    --exclude='/tests/' \
+    --exclude='/assets-build/' \
+    --exclude='/.gitignore' \
+    --exclude='/composer.json' \
+    --exclude='/composer.lock' \
+    --exclude='/setup.sh' \
+    --exclude='/README*.md' \
+    --exclude='/DASH.md' \
+    --exclude='/WISHLIST.md' \
+    --exclude='/public/tools/' \
+    --include='/config/' \
+    --include='/doc/*_*/other/' \
+    --include='/doc/*_*/system/' \
+    --include='/html/' \
+    --include='/public/' \
+    --include='/src/' \
+    --include='/vendor/' \
     --include='*/' \
     --include='*.php' \
     --include='*.sql' \
     --include='*.css' \
-    --include='/update.sh' \
-    --include='/server/installation/update.sh' \
-    --include='/server/installation/functions.sh' \
     --include='*.js' \
     --include='*.md' \
+    --include='*.png' \
+    --include='*.jpg' \
+    --include='*.gif' \
+    --include='*.svg' \
+    --include='*.woff2' \
+    --include='*.json' \
+    --include='*.conf' \
     --exclude='*' \
     "${SOURCE_DIR}/" "${DEPLOY_DIR}/" >>"${LOG_FILE}" 2>&1
 

@@ -635,11 +635,44 @@ deploy_application_files() {
   [ -d "${scripts_source_dir}" ] || fatal "${MSG_MISSING_DIR:-Missing required directory}: ${scripts_source_dir}"
 
   mkdir -p "${DEPLOY_DIR}"
+  ## First install to Web Directory
   run_with_spinner "Deploying application files" \
     rsync -a \
-      --exclude '.git' \
-      --exclude 'vendor/' \
-      --exclude '/storage/' \
+      --exclude='/.git/' \
+      --exclude='/server/' \
+      --exclude='/tests/' \
+      --exclude='/assets-build/' \
+      --exclude='/.gitignore' \
+      --exclude='/composer.json' \
+      --exclude='/composer.lock' \
+      --exclude='/setup.sh' \
+      --exclude='/README*.md' \
+      --exclude='/DASH.md' \
+      --exclude='/WISHLIST.md' \
+      --exclude='/public/tools/' \
+      --include='/config/' \
+      --include='/doc/de_DE/' \
+      --include='/doc/en_GB/' \
+      --include='/doc/fr_FR/' \
+      --include='/html/' \
+      --include='/public/' \
+      --include='/src/' \
+      --include='/vendor/' \
+      --include='/storage/' \
+      --include='*/' \
+      --include='*.php' \
+      --include='*.sql' \
+      --include='*.css' \
+      --include='*.js' \
+      --include='*.md' \
+      --include='*.png' \
+      --include='*.jpg' \
+      --include='*.gif' \
+      --include='*.svg' \
+      --include='*.woff2' \
+      --include='*.json' \
+      --include='*.conf' \
+      --exclude='*' \
       "${SOURCE_DIR}/" "${DEPLOY_DIR}/"
 
   local system file target dir
