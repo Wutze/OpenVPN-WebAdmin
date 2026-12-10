@@ -50,6 +50,20 @@ load_installation_config() {
   source "${config_file}"
 }
 
+show_installation_summary() {
+  show_section "${MSG_SECTION_SUMMARY:-Current installation}"
+
+  if [ -f "${DEPLOY_DIR}/config/config.php" ]; then
+    local current_version
+    current_version="$(php -r '$c = require $argv[1]; echo isset($c["version"]) ? $c["version"] : "unknown";' "${DEPLOY_DIR}/config/config.php" 2>/dev/null || echo "unknown")"
+    echo " ${MSG_CURRENT_VERSION:-Current version}: ${current_version}"
+  fi
+
+  echo " ${MSG_DEPLOY_DIR:-WebAdmin target directory}: ${DEPLOY_DIR}"
+  echo " ${MSG_OPENVPN_SCRIPTS_DIR:-OpenVPN scripts directory}: ${OPENVPN_SCRIPTS_DIR}"
+  echo
+}
+
 collect_update_inputs() {
   show_section "${MSG_SECTION_INPUT:-Update parameters}"
 
@@ -99,22 +113,37 @@ validate_update_inputs() {
 }
 
 confirm_update() {
-  show_section "${MSG_SECTION_SUMMARY:-Summary}"
-  echo " ${MSG_SOURCE_DIR:-Local source directory}: ${SOURCE_DIR}"
-  echo " ${MSG_DEPLOY_DIR:-WebAdmin target directory}: ${DEPLOY_DIR}"
-  echo " ${MSG_OPENVPN_SCRIPTS_DIR:-OpenVPN scripts directory}: ${OPENVPN_SCRIPTS_DIR}"
-  echo " ${MSG_UPDATE_SOURCE:-Update source repository before deploy}: ${UPDATE_SOURCE}"
-  if [ "${UPDATE_SOURCE}" = "yes" ]; then
-    echo " ${MSG_REPO_BRANCH:-Repository branch}: ${SOURCE_BRANCH}"
-  fi
-  [ -z "${START_VERSION}" ] || echo " ${MSG_START_VERSION:-Installed version before the update}: ${START_VERSION}"
+  local confirmed=false
   
-  echo
-  echo " ${MSG_UPDATE_FILES:-Application files and migration status will be updated. Config and other runtime data stay unchanged.}"
-  echo " ${MSG_UPDATE_OPENVPN_SCRIPTS:-OpenVPN scripts will be updated; config.sh stays unchanged.}"
+  while [ "${confirmed}" = "false" ]; do
+    show_section "${MSG_SECTION_SUMMARY:-Summary}"
+    echo " ${MSG_SOURCE_DIR:-Local source directory}: ${SOURCE_DIR}"
+    echo " ${MSG_DEPLOY_DIR:-WebAdmin target directory}: ${DEPLOY_DIR}"
+    echo " ${MSG_OPENVPN_SCRIPTS_DIR:-OpenVPN scripts directory}: ${OPENVPN_SCRIPTS_DIR}"
+    echo " ${MSG_UPDATE_SOURCE:-Update source repository before deploy}: ${UPDATE_SOURCE}"
+    if [ "${UPDATE_SOURCE}" = "yes" ]; then
+      echo " ${MSG_REPO_BRANCH:-Repository branch}: ${SOURCE_BRANCH}"
+    fi
+    [ -z "${START_VERSION}" ] || echo " ${MSG_START_VERSION:-Installed version before the update}: ${START_VERSION}"
+    
+    echo
+    echo " ${MSG_UPDATE_FILES:-Application files and migration status will be updated. Config and other runtime data stay unchanged.}"
+    echo " ${MSG_UPDATE_OPENVPN_SCRIPTS:-OpenVPN scripts will be updated; config.sh stays unchanged.}"
 
-  ask_yes_no CONFIRM_UPDATE "${MSG_CONFIRM_UPDATE:-Start update with these settings}" "yes"
-  [ "${CONFIRM_UPDATE}" = "yes" ] || fatal "${MSG_ABORTED_BY_USER:-Aborted by user.}"
+    ask_yes_no CONFIRM_UPDATE "${MSG_CONFIRM_UPDATE:-Start update with these settings}" "yes"
+    if [ "${CONFIRM_UPDATE}" = "yes" ]; then
+      confirmed=true
+    else
+      local edit_choice
+      ask_yes_no edit_choice "${MSG_EDIT_SETTINGS:-Do you want to edit the settings}" "yes"
+      if [ "${edit_choice}" = "yes" ]; then
+        collect_update_inputs
+        validate_update_inputs
+      else
+        fatal "${MSG_ABORTED_BY_USER:-Aborted by user.}"
+      fi
+    fi
+  done
 }
 
 update_source_repo() {
@@ -313,11 +342,12 @@ main() {
 
   ensure_cmd whiptail
   ensure_cmd git
-  #ensure_cmd rsync
+  ensure_cmd rsync
   ensure_cmd find
   ensure_cmd php
   choose_language
 
+  show_installation_summary
   collect_update_inputs
   validate_update_inputs
   confirm_update
