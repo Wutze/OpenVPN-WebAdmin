@@ -605,13 +605,13 @@ deploy_application_files() {
       --exclude='/tests/' \
       --exclude='/assets-build/' \
       --exclude='/.gitignore' \
-      --exclude='/composer.json' \
-      --exclude='/composer.lock' \
       --exclude='/setup.sh' \
       --exclude='/README*.md' \
       --exclude='/DASH.md' \
       --exclude='/WISHLIST.md' \
       --exclude='/public/tools/' \
+      --include='/composer.json' \
+      --include='/composer.lock' \
       --include='/config/' \
       --include='/doc/de_DE/' \
       --include='/doc/en_GB/' \
