@@ -64,6 +64,52 @@ show_installation_summary() {
   echo
 }
 
+input_preview() {
+  local key="$1"
+  case "${key}" in
+    *) printf '%s' "${!key}" ;;
+  esac
+}
+
+edit_single_input() {
+  local key="$1"
+
+  case "${key}" in
+    SOURCE_DIR) ask_input SOURCE_DIR "${MSG_SOURCE_DIR:-Local source directory}" "${SOURCE_DIR}" ;;
+    DEPLOY_DIR) ask_input DEPLOY_DIR "${MSG_DEPLOY_DIR:-WebAdmin target directory}" "${DEPLOY_DIR}" ;;
+    OPENVPN_SCRIPTS_DIR) ask_input OPENVPN_SCRIPTS_DIR "${MSG_OPENVPN_SCRIPTS_DIR:-OpenVPN scripts directory}" "${OPENVPN_SCRIPTS_DIR}" ;;
+    UPDATE_SOURCE) ask_yes_no UPDATE_SOURCE "${MSG_UPDATE_SOURCE:-Update source repository before deploy}" "${UPDATE_SOURCE}" ;;
+    SOURCE_BRANCH) ask_input SOURCE_BRANCH "${MSG_REPO_BRANCH:-Repository branch}" "${SOURCE_BRANCH}" ;;
+    START_VERSION) ask_input START_VERSION "${MSG_START_VERSION:-Installed version before the update}" "${START_VERSION}" ;;
+  esac
+}
+
+review_inputs_menu() {
+  local choice=""
+
+  while true; do
+    choice="$("${WHIPTAIL_BIN}" \
+      --title "OpenVPN-WebAdmin Setup" \
+      --menu "${MSG_EDIT_MENU_PROMPT:-Select a field to edit or continue}" \
+      24 96 16 \
+      "continue" "${MSG_EDIT_CONTINUE:-Continue with these values}" \
+      "SOURCE_DIR" "$(input_preview SOURCE_DIR)" \
+      "DEPLOY_DIR" "$(input_preview DEPLOY_DIR)" \
+      "OPENVPN_SCRIPTS_DIR" "$(input_preview OPENVPN_SCRIPTS_DIR)" \
+      "UPDATE_SOURCE" "$(input_preview UPDATE_SOURCE)" \
+      "SOURCE_BRANCH" "$(input_preview SOURCE_BRANCH)" \
+      "START_VERSION" "$(input_preview START_VERSION)" \
+      3>&1 1>&2 2>&3)" || fatal "${MSG_ABORTED_BY_USER:-Aborted by user.}"
+
+    if [ "${choice}" = "continue" ]; then
+      break
+    else
+      edit_single_input "${choice}"
+      validate_update_inputs
+    fi
+  done
+}
+
 collect_update_inputs() {
   show_section "${MSG_SECTION_INPUT:-Update parameters}"
 
@@ -113,37 +159,21 @@ validate_update_inputs() {
 }
 
 confirm_update() {
-  local confirmed=false
+  show_section "${MSG_SECTION_SUMMARY:-Summary}"
+  echo " ${MSG_SOURCE_DIR:-Local source directory}: ${SOURCE_DIR}"
+  echo " ${MSG_DEPLOY_DIR:-WebAdmin target directory}: ${DEPLOY_DIR}"
+  echo " ${MSG_OPENVPN_SCRIPTS_DIR:-OpenVPN scripts directory}: ${OPENVPN_SCRIPTS_DIR}"
+  echo " ${MSG_UPDATE_SOURCE:-Update source repository before deploy}: ${UPDATE_SOURCE}"
+  if [ "${UPDATE_SOURCE}" = "yes" ]; then
+    echo " ${MSG_REPO_BRANCH:-Repository branch}: ${SOURCE_BRANCH}"
+  fi
+  [ -z "${START_VERSION}" ] || echo " ${MSG_START_VERSION:-Installed version before the update}: ${START_VERSION}"
   
-  while [ "${confirmed}" = "false" ]; do
-    show_section "${MSG_SECTION_SUMMARY:-Summary}"
-    echo " ${MSG_SOURCE_DIR:-Local source directory}: ${SOURCE_DIR}"
-    echo " ${MSG_DEPLOY_DIR:-WebAdmin target directory}: ${DEPLOY_DIR}"
-    echo " ${MSG_OPENVPN_SCRIPTS_DIR:-OpenVPN scripts directory}: ${OPENVPN_SCRIPTS_DIR}"
-    echo " ${MSG_UPDATE_SOURCE:-Update source repository before deploy}: ${UPDATE_SOURCE}"
-    if [ "${UPDATE_SOURCE}" = "yes" ]; then
-      echo " ${MSG_REPO_BRANCH:-Repository branch}: ${SOURCE_BRANCH}"
-    fi
-    [ -z "${START_VERSION}" ] || echo " ${MSG_START_VERSION:-Installed version before the update}: ${START_VERSION}"
-    
-    echo
-    echo " ${MSG_UPDATE_FILES:-Application files and migration status will be updated. Config and other runtime data stay unchanged.}"
-    echo " ${MSG_UPDATE_OPENVPN_SCRIPTS:-OpenVPN scripts will be updated; config.sh stays unchanged.}"
+  echo
+  echo " ${MSG_UPDATE_FILES:-Application files and migration status will be updated. Config and other runtime data stay unchanged.}"
+  echo " ${MSG_UPDATE_OPENVPN_SCRIPTS:-OpenVPN scripts will be updated; config.sh stays unchanged.}"
 
-    ask_yes_no CONFIRM_UPDATE "${MSG_CONFIRM_UPDATE:-Start update with these settings}" "yes"
-    if [ "${CONFIRM_UPDATE}" = "yes" ]; then
-      confirmed=true
-    else
-      local edit_choice
-      ask_yes_no edit_choice "${MSG_EDIT_SETTINGS:-Do you want to edit the settings}" "yes"
-      if [ "${edit_choice}" = "yes" ]; then
-        collect_update_inputs
-        validate_update_inputs
-      else
-        fatal "${MSG_ABORTED_BY_USER:-Aborted by user.}"
-      fi
-    fi
-  done
+  review_inputs_menu
 }
 
 update_source_repo() {
