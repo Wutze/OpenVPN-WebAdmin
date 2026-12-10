@@ -478,7 +478,7 @@ ensure_npm_runtime() {
 
 build_and_deploy_tools_assets() {
   show_section "${MSG_SECTION_ASSETS:-Frontend assets}"
-  deploy_tools_assets "${DEPLOY_DIR}" "${DEPLOY_DIR}" "${SITETOOLS_DIR}" "setup"
+  deploy_tools_assets "${SOURCE_DIR}" "${DEPLOY_DIR}" "${SITETOOLS_DIR}" "setup"
 }
 
 show_summary() {
