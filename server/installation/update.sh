@@ -20,8 +20,8 @@
 # shellcheck disable=SC1091
 
 set -euo pipefail
-#PS4='+ ${BASH_SOURCE[0]}:${LINENO}: '
-set -x
+## Start this Script with: DEBUG=1 ./server/installation/update.sh
+test -z "$DEBUG" || set -x
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 SOURCE_DIR="$(cd "${SCRIPT_DIR}/../.." && pwd)"
