@@ -21,7 +21,7 @@
 
 set -euo pipefail
 #PS4='+ ${BASH_SOURCE[0]}:${LINENO}: '
-#set -x
+set -x
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 SOURCE_DIR="$(cd "${SCRIPT_DIR}/../.." && pwd)"
@@ -59,24 +59,7 @@ collect_update_inputs() {
   ask_yes_no UPDATE_SOURCE "${MSG_UPDATE_SOURCE:-Update source repository before deploy}" "yes"
 
   if [ "${UPDATE_SOURCE}" = "yes" ]; then
-    ask_choice UPDATE_MODE "${MSG_UPDATE_MODE:-Choose the update source}" "latest" \
-      "release" "${MSG_UPDATE_RELEASE:-Cached release only}" \
-      "latest" "${MSG_UPDATE_LATEST:-Latest branch commits}"
-    if [ "${UPDATE_MODE}" = "release" ]; then
-      local cache_result=0
-      RELEASE_VERSION="$(php "${SCRIPT_DIR}/helpers/release-version.php" "${DEPLOY_DIR}/config/config.php")" || cache_result=$?
-      case "${cache_result}" in
-        0) ;;
-        2)
-          warn "${MSG_RELEASE_CACHE_FALLBACK:-No valid cached release; switching to the latest branch.}"
-          UPDATE_MODE="latest"
-          ;;
-        *) fatal "${MSG_RELEASE_CACHE_ERROR:-Could not read the release cache.}" ;;
-      esac
-    fi
-    if [ "${UPDATE_MODE}" = "latest" ]; then
-      ask_input SOURCE_BRANCH "${MSG_REPO_BRANCH:-Repository branch}" "${SOURCE_BRANCH}"
-    fi
+    ask_input SOURCE_BRANCH "${MSG_REPO_BRANCH:-Repository branch}" "${SOURCE_BRANCH}"
   fi
 }
 
@@ -122,14 +105,11 @@ confirm_update() {
   echo " ${MSG_OPENVPN_SCRIPTS_DIR:-OpenVPN scripts directory}: ${OPENVPN_SCRIPTS_DIR}"
   echo " ${MSG_UPDATE_SOURCE:-Update source repository before deploy}: ${UPDATE_SOURCE}"
   if [ "${UPDATE_SOURCE}" = "yes" ]; then
-    echo " ${MSG_UPDATE_MODE:-Update source}: ${UPDATE_MODE}"
-    if [ "${UPDATE_MODE}" = "release" ]; then
-      echo " ${MSG_UPDATE_RELEASE:-Release}: ${RELEASE_VERSION}"
-    else
-      echo " ${MSG_REPO_BRANCH:-Repository branch}: ${SOURCE_BRANCH}"
-    fi
+    echo " ${MSG_REPO_BRANCH:-Repository branch}: ${SOURCE_BRANCH}"
   fi
   [ -z "${START_VERSION}" ] || echo " ${MSG_START_VERSION:-Installed version before the update}: ${START_VERSION}"
+  
+  echo
   echo " ${MSG_UPDATE_FILES:-Application files and migration status will be updated. Config and other runtime data stay unchanged.}"
   echo " ${MSG_UPDATE_OPENVPN_SCRIPTS:-OpenVPN scripts will be updated; config.sh stays unchanged.}"
 
@@ -154,15 +134,8 @@ update_source_repo() {
   functions_sh_before="$(md5sum "${SCRIPT_DIR}/functions.sh" 2>/dev/null | awk '{print $1}' || echo 'none')"
 
   git -C "${SOURCE_DIR}" fetch --all --prune >>"${LOG_FILE}" 2>&1
-  if [ "${UPDATE_MODE}" = "release" ]; then
-    git -C "${SOURCE_DIR}" fetch origin --tags >>"${LOG_FILE}" 2>&1
-    git -C "${SOURCE_DIR}" rev-parse --verify "refs/tags/${RELEASE_VERSION}^{commit}" >>"${LOG_FILE}" 2>&1 ||
-      fatal "Cached release tag ${RELEASE_VERSION} does not exist in the source repository."
-    git -C "${SOURCE_DIR}" checkout --detach "refs/tags/${RELEASE_VERSION}" >>"${LOG_FILE}" 2>&1
-  else
-    git -C "${SOURCE_DIR}" checkout "${SOURCE_BRANCH}" >>"${LOG_FILE}" 2>&1
-    git -C "${SOURCE_DIR}" pull --ff-only origin "${SOURCE_BRANCH}" >>"${LOG_FILE}" 2>&1
-  fi
+  git -C "${SOURCE_DIR}" checkout "${SOURCE_BRANCH}" >>"${LOG_FILE}" 2>&1
+  git -C "${SOURCE_DIR}" pull --ff-only origin "${SOURCE_BRANCH}" >>"${LOG_FILE}" 2>&1
 
   # Check if critical scripts changed AFTER git pull
   local update_sh_after functions_sh_after
@@ -252,11 +225,7 @@ deploy_site_update() {
   deploy_uid="$(stat -c '%u' "${DEPLOY_DIR}")"
   deploy_gid="$(stat -c '%g' "${DEPLOY_DIR}")"
 
-  if [ "${UPDATE_SOURCE}" = "yes" ] && [ "${UPDATE_MODE}" = "release" ]; then
-    TARGET_VERSION="${RELEASE_VERSION}"
-  else
-    TARGET_VERSION="$(git_release_version "${SOURCE_DIR}")" || fatal "Cannot determine target version from an accessible Git release tag."
-  fi
+  TARGET_VERSION="$(git_release_version "${SOURCE_DIR}")" || fatal "Cannot determine target version from an accessible Git release tag."
   [ -f "${SOURCE_DIR}/server/installation/helpers/MigrationRunner.php" ] ||
     fatal "Selected source does not contain the migration runner."
   [ -d "${SOURCE_DIR}/server/installation/migrations" ] ||
@@ -344,7 +313,7 @@ main() {
 
   ensure_cmd whiptail
   ensure_cmd git
-  ensure_cmd rsync
+  #ensure_cmd rsync
   ensure_cmd find
   ensure_cmd php
   choose_language
