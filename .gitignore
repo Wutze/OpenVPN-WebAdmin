@@ -21,6 +21,6 @@
 /DASH.md
 /vendor/
 /storage/cache/*.json
-/tests/*
+/intern/*
 /storage/updates/*
 /src/Lang/*/lang.self.php
