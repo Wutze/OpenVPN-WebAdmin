@@ -20,6 +20,8 @@
 # shellcheck disable=SC1091
 
 set -euo pipefail
+#PS4='+ ${BASH_SOURCE[0]}:${LINENO}: '
+#set -x
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 SOURCE_DIR="$(cd "${SCRIPT_DIR}/../.." && pwd)"
@@ -337,7 +339,6 @@ deploy_site_update() {
 main() {
   load_installation_config
   require_root
-  LOG_FILE="${LOG_FILE:-/var/log/openvpn-webadmin-update.log}"
   init_log
   show_header
 
@@ -360,5 +361,6 @@ main() {
 }
 
 if [[ "${BASH_SOURCE[0]}" == "$0" ]]; then
+  LOG_FILE="${LOG_FILE:-/var/log/openvpn-webadmin-update.log}"
   main "$@"
 fi
