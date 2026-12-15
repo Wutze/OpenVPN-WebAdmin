@@ -23,6 +23,8 @@ Les composants ne peuvent contenir que des lettres, des chiffres, des underscore
 
 Tous les fichiers de langue sont copiés dans `/src/Lang` et utilisent le code ISO de la langue comme nom de répertoire. Le fichier de langue lui-même porte toujours le nom `lang.php`. Il faut veiller à ce que les différentes entrées apparaissent **TOUJOURS** à la même ligne dans chaque fichier ! Si tu ne trouves pas de traduction pour une variable dans le modèle de langue, utilise l'anglais comme référence.
 
-## Mises à jour
+## Fichiers de langue personnalisés
 
-Actuellement, les fichiers de langue sont remplacés par la version originale du développeur, ce qui entraîne la perte des ajouts personnalisés aux textes d'aide. Il en va de même pour les textes d'aide, qui sont jusqu'à présent tous remplacés par la version provenant du serveur Git. Une modification de ce fonctionnement est prévue et figure dans ma [Wishlist](../WISHLIST.md).
+Toutes les modifications que tu apportes aux fichiers de langue d'origine seront automatiquement écrasées lors des mises à jour. Si tu souhaites effectuer des modifications, utilise un autre fichier nommé `lang.self.php` et place-le dans le même dossier de langue que le fichier d'origine.
+
+Le fichier `lang.php`, s'il existe, charge automatiquement ton fichier `lang.self.php` et remplace les clés que tu as modifiées par les tiennes. ***Important*** : les clés doivent être identiques ; elles seront simplement remplacées par ton contenu.

@@ -23,6 +23,8 @@ Die Bestandteile dürfen nur Buchstaben, Ziffern, Unterstriche und Bindestriche 
 
 Die Sprachfiles werden alle nach `/src/Lang` kopiert und benutzen als Ordnername den ISO-Code der jeweiligen Sprache, das Sprachfile selbst erhält immer den Dateinamen `lang.php`. Es ist darauf zu achten, dass die einzelnen Einträge *IMMER* mit der gleichen Zeilennummer erscheinen! Hast du keine Übersetzung für eine Variable innerhalb des Sprachtemplates gefunden, dann nutze Englisch als Vorlage dafür.
 
-## Updates
+## Selbstgebeute Sprachfiles
 
-Im Moment werden Sprachfiles durch das Original vom Entwickler überschrieben, so dass eigene Ergänzungen zu den Hilfetexten überschrieben werden. Das gleiche gilt auch für die Hilfetexte, die bis jetzt alle durch die git-Server-Version ersetzt werden. Eine Änderung hierfür ist geplant und steht auf meiner [Wishlist](../WISHLIST.md).
+Alle Änderungen die du in den Original Sprachfiles durchführst werden bei Updates automatisch überschrieben. Wenn du Änderungen durchführen möchstest, dann nutze eine weitere Datei als `lang.self.php` und füge sie in den gleichen Sprachordner ein wie das Original.
+
+Die `lang.php` lädt, wenn vorhanden, automatisch deine `lang.self.php` und ersetzt die von dir ersetzten Schlüssel durch deine eigenen. ***Wichtig***: Die Keys müssen die gleichen sein, sie werden dann lediglich durch deine Inhalte ersetzt.

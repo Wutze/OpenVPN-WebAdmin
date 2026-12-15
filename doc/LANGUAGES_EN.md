@@ -27,6 +27,8 @@ All language files are copied to `/src/Lang`. The directory name is the ISO lang
 
 Ensure that individual entries **ALWAYS** appear on the same line number across all language files! If you cannot find a translation for a variable in the language template, use English as the reference.
 
-## Updates
+## Customised language files
 
-Currently, language files are overwritten with the developer's original versions, meaning custom additions to help texts are lost. The same applies to help documents, which are currently all replaced by the versions from the Git server. A change to address this is planned and has been added to my [Wishlist](../WISHLIST.md).
+Any changes you make to the original language files will be automatically overwritten during updates. If you wish to make changes, use a separate file named `lang.self.php` and place it in the same language folder as the original.
+
+The `lang.php` file, if present, automatically loads your `lang.self.php` and replaces the keys you have overwritten with your own. ***Important***: The keys must be the same; they will simply be replaced with your content.
