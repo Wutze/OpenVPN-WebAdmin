@@ -155,6 +155,10 @@ if ( getenv('DEVELOPMENT') === 'true') {
     define('_SITETOOLS', $config['sitetools']);
 }
 
+if ( getenv('PREVIEW') === 'true') {
+    define('_PREVIEW', getenv('PREVIEW'));
+}
+
 define('_URL_REWRITE', $envRewrite);
 define(
     '_APP_BASE_PATH',

@@ -260,6 +260,7 @@ public function setUserRole(string $username, bool $isAdmin): void
 
 /**
  * Hasht das neue Passwort und aktualisiert es anhand des Benutzernamens.
+ * im Adminbereich genutzt
  *
  * @param string $username Exakter Benutzername.
  * @param string $newPassword Neues Klartextpasswort.
@@ -269,14 +270,17 @@ public function setUserPasswordByName(string $username, string $newPassword): vo
     {
         $hash = password_hash($newPassword, PASSWORD_DEFAULT);
         $stmt = $this->db->prepare('UPDATE user SET user_pass = :password WHERE user_name = :username');
-        $stmt->execute([
-            ':password' => $hash,
-            ':username' => $username,
-        ]);
+        if ( defined('_PREVIEW') !== true) {
+            $stmt->execute([
+                ':password' => $hash,
+                ':username' => $username,
+            ]);
+        }
     }
 
 /**
  * Hasht das neue Passwort und aktualisiert es anhand der Benutzer-ID.
+ * Im Userbereich genutzt
  *
  * @param int $uid Benutzer-ID.
  * @param string $newPassword Neues Klartextpasswort.
@@ -286,10 +290,12 @@ public function setUserPasswordById(int $uid, string $newPassword): void
     {
         $hash = password_hash($newPassword, PASSWORD_DEFAULT);
         $stmt = $this->db->prepare('UPDATE user SET user_pass = :password WHERE uid = :uid');
-        $stmt->execute([
-            ':password' => $hash,
-            ':uid' => $uid,
-        ]);
+        if ( defined('_PREVIEW') !== true) {
+            $stmt->execute([
+                ':password' => $hash,
+                ':uid' => $uid,
+            ]);
+        }
     }
 
     /**
