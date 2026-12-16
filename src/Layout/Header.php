@@ -32,9 +32,16 @@
             <?php if (is_array($debugModal) && !empty($debugModal['enabled'])): ?>
             <li class="nav-item d-none d-sm-inline-block">
                 <button class="btn btn-primary btn-outline-warning" data-bs-toggle="modal" data-bs-target="#debugModal">
-                    <i class="bi bi-bug"></i> Debug
+                    <i class="bi bi-bug"></i> <?= Lang::get('_DEBUG') ?>
                 </button>
             </li>
+                <?php if ( defined('_PREVIEW') === true): ?>
+                <li class="nav-item d-none d-sm-inline-block">
+                    <button class="btn btn-primary btn-outline-info">
+                        <?= Lang::get('_PREVIEW_LABEL') ?>
+                    </button>
+                </li>
+                <?php endif; ?>
             <?php endif; ?>
         </ul>
 

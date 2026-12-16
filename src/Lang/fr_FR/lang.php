@@ -225,6 +225,7 @@ $message = [
     'HELP_DOC_LOADING' => 'Chargement de la documentation…',
     'HELP_DOC_NOT_AVAILABLE' => 'Documentation non disponible pour le moment.',
     'HELP_DOC_CLOSE' => 'Fermer',
+    '_DEBUG' => 'Debug',
 ];
 
 

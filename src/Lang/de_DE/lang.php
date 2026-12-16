@@ -22,7 +22,6 @@ $message = [
     '_BRAND_NAME' => 'OpenVPN WebAdmin',
     '_HOME' => 'Home [HELP_DOC/other/:TEXT]',
     '_WELCOME' => 'Willkommen [HELP_DOC/other/:TEXT]',
-    '_WELCOME_MESSAGE' => 'Willkommen im OpenVPN Webadmin',
     '_UNKNOWN_USER' => 'Unbekannt',
     '_ROLE_USER' => 'User',
     '_ERROR' => 'Fehler',
@@ -225,6 +224,7 @@ $message = [
     'HELP_DOC_LOADING' => 'Dokumentation wird geladen …',
     'HELP_DOC_NOT_AVAILABLE' => 'Dokumentation noch nicht vorhanden.',
     'HELP_DOC_CLOSE' => 'Schließen',
+    '_DEBUG' => 'Debug',
 ];
 
 
