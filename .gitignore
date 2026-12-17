@@ -23,4 +23,16 @@
 /storage/cache/*.json
 /intern/*
 /storage/updates/*
-/src/Lang/*/lang.self.php
+
+/src/Lang/**/lang.self.php
+
+/**/Lang/es_ES
+/**/Lang/fa_IR
+/**/Lang/zh_CN
+/**/Lang/ru_RU
+/**/Lang/pt_BR
+/**/Lang/tr_TR
+/**/Lang/pl_PL
+/**/Lang/ja_JP
+
+
