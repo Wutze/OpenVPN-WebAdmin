@@ -247,6 +247,10 @@ private function handleUserAction(): void
                         $this->json(['status' => 'error', 'message' => $this->msg('_API_USER_DELETE_SELF_FORBIDDEN')], 422);
                     }
 
+                    if (defined('_PREVIEW')) {
+                        $this->json(['status' => 'error', 'message' => $this->msg('_API_USER_DELETE_FORBIDDEN')], 422);
+                    }
+
                     $model->deleteUser($username);
                     $this->json(['status' => 'ok', 'message' => $this->msg('_MSG_USER_DELETED')]);
                     break;
