@@ -35,17 +35,17 @@
                     <i class="bi bi-bug"></i> <?= Lang::get('_DEBUG') ?>
                 </button>
             </li>
-                <?php if ( defined('_PREVIEW') === true): ?>
-                <li class="nav-item d-none d-sm-inline-block">
-                    <button class="btn btn-primary btn-outline-info">
-                        <?= Lang::get('_PREVIEW_LABEL') ?>
-                    </button>
-                </li>
-                <?php endif; ?>
             <?php endif; ?>
         </ul>
 
         <ul class="navbar-nav ms-auto">
+            <?php if ( defined('_PREVIEW') === true): ?>
+            <li class="nav-item d-none d-sm-inline-block">
+                <button class="btn btn-primary btn-outline-info">
+                    <?= Lang::get('_PREVIEW_LABEL') ?>
+                </button>
+            </li>
+            <?php endif; ?>
             <?php
             $currentLang = $currentLang ?? Lang::getCurrent();
             $availableLangs = $availableLangs ?? [Lang::getCurrent()];
