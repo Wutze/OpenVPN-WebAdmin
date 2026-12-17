@@ -391,6 +391,10 @@ small.text-muted {
   color: #0c812a !important;
 }
 
+.error {
+  color: #f80019 !important;
+}
+
 .dashboard-card {
   border: 1px solid #dbe1f1;
   transition: transform .15s ease, box-shadow .15s ease;

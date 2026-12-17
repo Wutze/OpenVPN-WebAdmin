@@ -271,7 +271,13 @@ private function showDocumentation(): void
  */
 private function showProfiles(): void
     {
-        $content = (new Profiles())->index((new ProfileService())->listSystems(), Session::isAdmin());
+        $profiles = new ProfileService();
+        $user = Session::getUser();
+        $content = (new Profiles())->index(
+            $profiles->listSystems(),
+            Session::isAdmin(),
+            $profiles->hasClientKey((int)($user['uid'] ?? 0))
+        );
         $this->renderPage('OpenVPN WebAdmin - Konfigurationsdateien', $content, 'profiles');
     }
 
