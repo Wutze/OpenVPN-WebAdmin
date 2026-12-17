@@ -7,20 +7,18 @@
 !/storage/conf/**/*.ovpn
 !/storage/conf/**/history/
 /storage/conf/**/history/*
-
-# Runtime logs
-/storage/logs/*.log
+/storage/cache/*
+/storage/logs/*
 
 # Local asset build outputs
 /assets-build/node_modules/
 /assets-build/staging/
-/public/tools/*
-/public/toolsdev/*
+/public/tools*
 
 # intern help files
 /DASH.md
 /vendor/
-/storage/cache/*.json
+
 /intern/*
 /storage/updates/*
 
