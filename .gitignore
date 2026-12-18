@@ -4,26 +4,27 @@
 /config/config.php
 
 # Generated OpenVPN artifacts and secrets
-!/storage/conf/**/*.ovpn
-!/storage/conf/**/history/
-/storage/conf/**/history/*
-/storage/cache/*
-/storage/logs/*
+#!/storage/conf/**/*.ovpn
+/storage/*
 
 # Local asset build outputs
 /assets-build/node_modules/
 /assets-build/staging/
+
+## /tools als auch toolsdev werden nicht überwacht
 /public/tools*
 
 # intern help files
 /DASH.md
 /vendor/
-
 /intern/*
-/storage/updates/*
 
+# Selbsterstellte Sprachdateien ignorieren
 /src/Lang/**/lang.self.php
+/doc/Lang/**/self
 
+## alle weiteren Sprachfiles in /src/Lang und /doc/Lang ignorieren
+## diese sind noch nicht veröffentlicht
 /**/Lang/es_ES
 /**/Lang/fa_IR
 /**/Lang/zh_CN
