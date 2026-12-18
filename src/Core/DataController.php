@@ -76,7 +76,13 @@ private function handleGet(string $select): void
                 $limit = max(1, (int)($_GET['limit'] ?? 10));
                 $offset = max(0, (int)($_GET['offset'] ?? 0));
                 $search = trim((string)($_GET['search'] ?? ''));
-                $this->json((new UserModel())->getVpnProfileUsers($limit, $offset, $search));
+                $users = (new UserModel())->getVpnProfileUsers($limit, $offset, $search);
+                $profiles = new ProfileService();
+                foreach ($users['rows'] as &$user) {
+                    $user['has_client_key'] = $profiles->hasClientKey((int)$user['uid']);
+                }
+                unset($user);
+                $this->json($users);
                 break;
             case 'config':
                 $this->requireAdminJson();

@@ -17,7 +17,7 @@
 # @version		2.0.0
 # @todo			new issues report here please https://github.com/Wutze/OpenVPN-WebAdmin/issues
 
-# shellcheck disable=SC1091
+
 
 set -euo pipefail
 ## Start this Script with: DEBUG=1 ./server/installation/update.sh
@@ -308,45 +308,24 @@ deploy_site_update() {
 
   rsync -rt \
     --delete \
-    --exclude='/config/config.php' \
-    --exclude='/.env' \
-    --exclude='/storage/' \
-    --exclude='/public/css/self.css' \
-    --exclude='*.ovpn' \
+    --exclude='**/Lang/*/self/***' \
     --exclude='lang.self.php' \
-    --exclude='/.git/' \
-    --exclude='/server/installation/' \
-    --exclude='/tests/' \
-    --exclude='/assets-build/' \
-    --exclude='/.gitignore' \
-    --exclude='/composer.json' \
-    --exclude='/composer.lock' \
-    --exclude='/setup.sh' \
-    --exclude='/README*.md' \
-    --exclude='/DASH.md' \
-    --exclude='/WISHLIST.md' \
-    --exclude='/public/tools/' \
-    --exclude='/vendor/' \
-    --include='/config/' \
-    --include='/doc/*_*/other/' \
-    --include='/doc/*_*/system/' \
-    --include='/html/' \
-    --include='/public/' \
-    --include='/src/' \
-    --include='*/' \
-    --include='*.php' \
-    --include='*.sql' \
-    --include='*.css' \
-    --include='*.js' \
-    --include='*.md' \
-    --include='*.png' \
-    --include='*.jpg' \
-    --include='*.gif' \
-    --include='*.svg' \
-    --include='*.woff2' \
-    --include='*.json' \
-    --include='*.conf' \
-    --exclude='*' \
+    --exclude='public/css/self.css' \
+    --exclude='public/tools*' \
+    --exclude='vendor' \
+    --include='src/' \
+    --include='doc/' \
+    --include='**/Lang/' \
+    --include='**/Lang/de_DE/***' \
+    --include='**/Lang/fr_FR/***' \
+    --include='**/Lang/en_GB/***' \
+    --exclude='**/Lang/***' \
+    --include='src/***' \
+    --include='public/***' \
+    --filter='P /config/***' \
+    --filter='P /storage/***' \
+    --filter='P /.env' \
+    --filter='H *' \
     "${SOURCE_DIR}/" "${DEPLOY_DIR}/" >>"${LOG_FILE}" 2>&1
 
   php "${SOURCE_DIR}/server/installation/migrate.php" --run "${TARGET_VERSION}" \
