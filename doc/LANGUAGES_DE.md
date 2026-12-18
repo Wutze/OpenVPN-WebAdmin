@@ -19,11 +19,15 @@ Derzeit existieren noch weitere Sprachen für das Webfrontend in:
 
 Ich stelle sie euch gern zur Verfügung, würde mich aber über eine kleine Aufmerksamkeit freuen. [Spende](https://liberapay.com/Wutze/)
 
+## Fehlende Schlüssel in den Übersetzungen
+
+Fehlt ein Schlüssel in den Überstzungsdateien, wird kein Fehler angezeigt sondern der Schlüssel, dem keine Übersetzung zugewiesen worden ist. Falls also der Schlüssel `_WELCOME` der Naturgemäß "Welcome" beinhalten sollte, in der Sprachdatei fehlt, wird euch `_WELCOME` an Stelle der Übersetzung angezeigt. So bleibt das System - auch mit diesem Fehler - weiterhin benutzbar.
+
 ## Hilfetexte und Dokumentverweise
 
 Das System kann noch mehr als nur Übersetzungen anzeigen. Es gibt durchaus Menschen, die eine erweiterte Hilfestellung benötigen. Hierfür gibt es in den Sprachdateien einen speziellen Code, der zu jeder angezeigten Übersetzung, innerhalb der Webseite, angezeigt werden kann. Im Moment gibt es einige zentrale Anleitungen bzw. Hilfetexte, ihr könnt aber auch eure eigenen definieren.
 
-Im Sprachordner `/src/Lang/en_GB` zum Beispiel könnt ihr eure eigenen Definitionen in der Datei lang.self.php eintragen. Diese Datei wird von Updates nicht angefasst und bleibt eure eigene Anpassung des ganzen Systems. Am Beispiel des Schlüssels `_WELCOME` zeige ich euch, wie diese Hilfetexte auf der Webseite eingebunden werden können.
+Im Sprachordner `/src/Lang/en_GB` zum Beispiel könnt ihr eure eigenen Definitionen in der Datei `lang.self.php` eintragen. Diese Datei wird von Updates nicht angefasst und bleibt eure eigene Anpassung des ganzen Systems. Am Beispiel des Schlüssels `_WELCOME` zeige ich euch, wie diese Hilfetexte auf der Webseite eingebunden werden können.
 
 ```php
 '_WELCOME' => 'Willkommen [HELP_DOC/other/:TEXT]',
@@ -38,6 +42,10 @@ Alles was zwischen den eckigen Klammern steht ist hier der relevante Abschnitt, 
 * Systemordner sind: `/other|system/`, alle weiteren Ordner gehören nicht dazu und werden bei Updates nicht berührt
 
 Die Bestandteile dürfen nur Buchstaben, Ziffern, Unterstriche und Bindestriche enthalten. `HELP_`-Schlüssel enthalten Beschriftungen und Meldungen für das Hilfemodal. Fehlende Markdown-Dateien werden als nicht verfügbar gemeldet, es wird hier keine Standard-Datei einer anderen Sprache verwendet.
+
+## Fehlende Hilfetexte
+
+Die System-Hilfetexte sollten theoretisch für Deutsch, Englisch und Französisch alle vorhanden sein. Sollte das nicht der Fall sein, wird automatisch auf den default Text zurückgegriffen. In dem Fall ist das im Moment noch die Deutsche Version. Kopiert ihr eine weitere Sprache ein, wird ganz sicher auf Deutsch zurückgegriffen, es sei denn ihr legt eine eigene Version unter `/doc/Lang/[xx_XX]/` an.
 
 ## Für Entwickler
 
