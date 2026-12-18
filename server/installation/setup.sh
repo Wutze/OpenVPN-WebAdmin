@@ -17,8 +17,7 @@
 # @version		2.0.4
 # @todo			new issues report here please https://github.com/Wutze/OpenVPN-WebAdmin/issues
 
-# shellcheck disable=SC1091
-# shellcheck disable=SC2034
+
 
 set -euo pipefail
 
@@ -754,6 +753,8 @@ echo "## Only if the variable DEVELOPMENT is true is the following self defined 
 echo "## view /src/load.php"
 echo "#DEVELOPMENT=false"
 echo "#SITETOOLS=\"/toolsdev\""
+echo "## PREVIEW = true disables Password Change"
+echo "#PREVIEW=\"false\""
 echo
 
   ok "${MSG_ENV_WRITTEN:-Environment file updated.}: ${env_file}"
