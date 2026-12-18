@@ -1,6 +1,240 @@
 # Funktionsreferenz
 
-Automatisch generiert am: 2026-11-18 07:11:20
+Automatisch generiert am: 2026-12-08 07:10:50
+
+## `./server/installation/helpers/MigrationRunner.php`
+
+### `public __construct($statusFile, $migrationsDirectory)`
+
+- Datei: `./server/installation/helpers/MigrationRunner.php`
+- Zeile: 42
+- Rueckgabe: `mixed|null`
+
+```
+/**
+ * Initialisiert eine neue Instanz des MigrationRunner
+ *
+ * Der Konstruktor speichert die Pfade zur Status-Datei und zum Migrationsverzeichnis.
+ * Diese werden für alle nachfolgenden Migrationsoperationen verwendet.
+ *
+ * @param string $statusFile Der absolute Pfad zur JSON-Statusdatei, in der der Migrationsstatus gespeichert wird
+ * @param string $migrationsDirectory Der absolute Pfad zum Verzeichnis mit den Migrationsskripten
+ *
+ * @return void
+ */
+```
+
+### `public static validVersion($version)`
+
+- Datei: `./server/installation/helpers/MigrationRunner.php`
+- Zeile: 58
+- Rueckgabe: `bool`
+
+```
+/**
+ * Validiert ein Versionsnummer-Format
+ *
+ * Prüft, ob eine Versionsnummer dem gültigen Format entspricht (z.B. "2.1.0").
+ * Das erwartete Format ist: `MAJOR.MINOR.PATCH` mit numerischen Komponenten.
+ *
+ * @param string $version Die zu validierende Versionsnummer
+ *
+ * @return bool `true`, wenn die Version dem Format `X.Y.Z` entspricht, andernfalls `false`
+ */
+```
+
+### `public initialize($version)`
+
+- Datei: `./server/installation/helpers/MigrationRunner.php`
+- Zeile: 76
+- Rueckgabe: `void`
+
+```
+/**
+ * Initialisiert den Migrationsvorgang mit einer Startversion
+ *
+ * Diese Funktion erstellt die Statusdatei und legt darin fest, von welcher Version
+ * aus die Migrationen durchgeführt werden. Dies ist die erste Operation vor allen
+ * anderen Migrationsvorgängen. Throws eine Exception, falls die Statusdatei bereits existiert.
+ *
+ * @param string $version Die Startversion im Format X.Y.Z (z.B. "2.0.0")
+ *
+ * @return void
+ *
+ * @throws RuntimeException Wenn die Version ungültig ist oder die Statusdatei bereits existiert
+ */
+```
+
+### `public validateTarget($targetVersion)`
+
+- Datei: `./server/installation/helpers/MigrationRunner.php`
+- Zeile: 101
+- Rueckgabe: `void`
+
+```
+/**
+ * Validiert die Zielversion vor der Migration
+ *
+ * Prüft, ob die Zielversion gültig ist und ob ein Downgrade ausgeschlossen werden kann.
+ * Die Zielversion darf nicht kleiner als die aktuelle Version sein, da Downgrades nicht unterstützt werden.
+ *
+ * @param string $targetVersion Die gewünschte Zielversion im Format X.Y.Z (z.B. "2.1.0")
+ *
+ * @return void
+ *
+ * @throws RuntimeException Wenn die Zielversion ungültig ist oder ein Downgrade versucht wird
+ */
+```
+
+### `public run($targetVersion, $execute)`
+
+- Datei: `./server/installation/helpers/MigrationRunner.php`
+- Zeile: 140
+- Rueckgabe: `void`
+
+```
+/**
+ * Führt ausstehende Migrationen bis zur Zielversion durch
+ *
+ * Diese Funktion ist das Herzstück der Migrationsfunktionalität. Sie:
+ * - Sucht nach SQL-Skripten im Migrationsverzeichnis, die zwischen der aktuellen und Zielversion liegen
+ * - Liest die Skripte in numerisch aufsteigender Reihenfolge aus
+ * - Führt sie über den bereitgestellten Callback aus
+ * - Aktualisiert die Statusdatei nach jedem erfolgreichen Skript
+ * - Gibt den Fortschritt auf der Konsole aus
+ *
+ * Die SQL-Skripte müssen nach dem Muster `{Zahl}.update.sql` benannt sein (z.B. `001.update.sql`, `002.update.sql`).
+ * Die Verzeichnisstruktur ist: `{migrationsDirectory}/{version}/{Zahl}.update.sql`
+ *
+ * @param string $targetVersion Die gewünschte Zielversion im Format X.Y.Z
+ * @param callable $execute Ein Callback mit Signatur `function(string $sql, string $filePath): void`,
+ *                           der die SQL-Migration ausführt. Der Parameter $sql enthält den SQL-Code,
+ *                           $filePath ist der relative Pfad (z.B. "2.1.0/001.update.sql")
+ *
+ * @return void
+ *
+ * @throws RuntimeException Wenn:
+ *                          - Die Zielversion ungültig ist
+ *                          - Ein Downgrade versucht wird
+ *                          - Das Migrationsverzeichnis nicht lesbar ist
+ *                          - SQL-Skripte leer oder unlesbar sind
+ */
+```
+
+### `private readStatus()`
+
+- Datei: `./server/installation/helpers/MigrationRunner.php`
+- Zeile: 237
+- Rueckgabe: `array`
+
+```
+/**
+ * Liest und validiert den aktuellen Migrationsstatus aus der Statusdatei
+ *
+ * Diese private Hilfsfunktion lädt die JSON-Statusdatei und validiert deren Struktur.
+ * Sie prüft:
+ * - Dass die Datei existiert und keine Symlink ist
+ * - Dass der JSON-Inhalt gültig ist
+ * - Dass Versionsnummern dem gültigen Format entsprechen
+ * - Dass eine und nur eine Startversion existiert
+ * - Dass keine Version älter als die Startversion ist
+ *
+ * Die Statusdatei speichert, welche Migrationen bereits durchgeführt wurden.
+ * Format der Statusdatei (JSON):
+ * ```json
+ * {
+ *   "2.0.0": ["StartVersion"],
+ *   "2.0.1": ["001.update.sql", "002.update.sql"],
+ *   "2.1.0": ["001.update.sql"]
+ * }
+ * ```
+ *
+ * @return array Ein Array mit drei Elementen:
+ *               - [0] Das Statusarray mit allen Versionen und angewendeten Migrationen
+ *               - [1] Die Startversion (als String)
+ *               - [2] Die höchste/aktuellste Version (als String)
+ *
+ * @throws RuntimeException Wenn:
+ *                          - Die Statusdatei nicht existiert oder eine Symlink ist
+ *                          - Das JSON-Format ungültig ist
+ *                          - Versionsnummern ungültig sind
+ *                          - Keine oder mehrere Startversionen existieren
+ *                          - Versionen älter als die Startversion vorhanden sind
+ */
+```
+
+### `private withLock($action)`
+
+- Datei: `./server/installation/helpers/MigrationRunner.php`
+- Zeile: 303
+- Rueckgabe: `void`
+
+```
+/**
+ * Führt eine Aktion unter Verwendung eines Dateisperrmechanismus aus
+ *
+ * Diese private Hilfsfunktion stellt sicher, dass nur eine Migration gleichzeitig ausgeführt wird.
+ * Sie:
+ * - Erstellt das Statusdatei-Verzeichnis, falls es nicht existiert
+ * - Erstellt eine Lock-Datei (`.lock`)
+ * - Versucht, die Lock-Datei exklusiv zu sperren
+ * - Führt die übergebene Funktion aus
+ * - Gibt die Lock-Datei frei
+ *
+ * Dies verhindert Race Conditions bei gleichzeitigen Migrationen von mehreren Prozessen.
+ *
+ * @param callable $action Ein Callback mit Signatur `function(): void`, der die
+ *                          zu schützende Aktion ausführt
+ *
+ * @return void
+ *
+ * @throws RuntimeException Wenn:
+ *                          - Das Verzeichnis nicht erstellt werden kann
+ *                          - Die Lock-Datei eine Symlink ist
+ *                          - Die Lock-Datei nicht geöffnet werden kann
+ *                          - Die exklusive Sperrung fehlschlägt (z.B. weil eine andere Migration läuft)
+ */
+```
+
+### `private saveStatus($status)`
+
+- Datei: `./server/installation/helpers/MigrationRunner.php`
+- Zeile: 357
+- Rueckgabe: `void`
+
+```
+/**
+ * Speichert den Migrationsstatus in die Statusdatei
+ *
+ * Diese private Hilfsfunktion persistiert den aktuellen Migrationsstatus sicher:
+ * - Konvertiert das Statusarray zu formatiertem JSON
+ * - Schreibt den JSON in eine temporäre Datei
+ * - Setzt Dateiberechtigungen auf 0644
+ * - Ersetzt die ursprüngliche Statusdatei atomar durch die temporäre Datei
+ * - Räumt temporäre Dateien auf
+ *
+ * Die atomare Ersetzung verhindert, dass die Statusdatei in einem inkonsistenten Zustand ist.
+ *
+ * @param array $status Das Statusarray mit dem Format:
+ *                       ```
+ *                       [
+ *                           'version1' => ['StartVersion'],
+ *                           'version2' => ['001.update.sql', '002.update.sql'],
+ *                           ...
+ *                       ]
+ *                       ```
+ *
+ * @return void
+ *
+ * @throws RuntimeException Wenn:
+ *                          - Die temporäre Datei nicht erstellt werden kann
+ *                          - Das JSON nicht geschrieben werden kann
+ *                          - Die Dateiberechtigungen nicht gesetzt werden können
+ *                          - Die Datei nicht ersetzt werden kann
+ */
+```
+
+<hr style="border:0; height:5px; background:#1e90ff;">
 
 ## `./src/Core/ConfigService.php`
 
@@ -361,7 +595,7 @@ Automatisch generiert am: 2026-11-18 07:11:20
 ### `private getLogs()`
 
 - Datei: `./src/Core/DataController.php`
-- Zeile: 154
+- Zeile: 160
 - Rueckgabe: `array`
 
 ```
@@ -375,7 +609,7 @@ Automatisch generiert am: 2026-11-18 07:11:20
 ### `private getDashboardStats()`
 
 - Datei: `./src/Core/DataController.php`
-- Zeile: 172
+- Zeile: 178
 - Rueckgabe: `array`
 
 ```
@@ -389,7 +623,7 @@ Automatisch generiert am: 2026-11-18 07:11:20
 ### `private handleUserAction()`
 
 - Datei: `./src/Core/DataController.php`
-- Zeile: 208
+- Zeile: 212
 - Rueckgabe: `void`
 
 ```
@@ -403,7 +637,7 @@ Automatisch generiert am: 2026-11-18 07:11:20
 ### `private handleAccountAction()`
 
 - Datei: `./src/Core/DataController.php`
-- Zeile: 342
+- Zeile: 346
 - Rueckgabe: `void`
 
 ```
@@ -417,7 +651,7 @@ Automatisch generiert am: 2026-11-18 07:11:20
 ### `private handleConfigGet()`
 
 - Datei: `./src/Core/DataController.php`
-- Zeile: 384
+- Zeile: 388
 - Rueckgabe: `void`
 
 ```
@@ -431,7 +665,7 @@ Automatisch generiert am: 2026-11-18 07:11:20
 ### `private handleConfigPost()`
 
 - Datei: `./src/Core/DataController.php`
-- Zeile: 432
+- Zeile: 436
 - Rueckgabe: `void`
 
 ```
@@ -445,7 +679,7 @@ Automatisch generiert am: 2026-11-18 07:11:20
 ### `private handleSettingsGet()`
 
 - Datei: `./src/Core/DataController.php`
-- Zeile: 484
+- Zeile: 485
 - Rueckgabe: `void`
 
 ```
@@ -459,7 +693,7 @@ Automatisch generiert am: 2026-11-18 07:11:20
 ### `private handleSettingsPost()`
 
 - Datei: `./src/Core/DataController.php`
-- Zeile: 526
+- Zeile: 528
 - Rueckgabe: `void`
 
 ```
@@ -473,7 +707,7 @@ Automatisch generiert am: 2026-11-18 07:11:20
 ### `private requireAdminJson()`
 
 - Datei: `./src/Core/DataController.php`
-- Zeile: 565
+- Zeile: 570
 - Rueckgabe: `void`
 
 ```
@@ -487,7 +721,7 @@ Automatisch generiert am: 2026-11-18 07:11:20
 ### `private msg($key)`
 
 - Datei: `./src/Core/DataController.php`
-- Zeile: 578
+- Zeile: 583
 - Rueckgabe: `string`
 
 ```
@@ -502,7 +736,7 @@ Automatisch generiert am: 2026-11-18 07:11:20
 ### `private msgf($key, $arg)`
 
 - Datei: `./src/Core/DataController.php`
-- Zeile: 590
+- Zeile: 595
 - Rueckgabe: `string`
 
 ```
@@ -518,7 +752,7 @@ Automatisch generiert am: 2026-11-18 07:11:20
 ### `private assertValidUsername($username)`
 
 - Datei: `./src/Core/DataController.php`
-- Zeile: 602
+- Zeile: 607
 - Rueckgabe: `void`
 
 ```
@@ -534,7 +768,7 @@ Automatisch generiert am: 2026-11-18 07:11:20
 ### `private isValidIpv4($value)`
 
 - Datei: `./src/Core/DataController.php`
-- Zeile: 615
+- Zeile: 620
 - Rueckgabe: `bool`
 
 ```
@@ -549,7 +783,7 @@ Automatisch generiert am: 2026-11-18 07:11:20
 ### `private getLoginDiagnostics()`
 
 - Datei: `./src/Core/DataController.php`
-- Zeile: 625
+- Zeile: 630
 - Rueckgabe: `array`
 
 ```
@@ -563,7 +797,7 @@ Automatisch generiert am: 2026-11-18 07:11:20
 ### `private json($data, $status)`
 
 - Datei: `./src/Core/DataController.php`
-- Zeile: 739
+- Zeile: 737
 - Rueckgabe: `void`
 
 ```
@@ -579,7 +813,7 @@ Automatisch generiert am: 2026-11-18 07:11:20
 ### `private internalError($context, $e)`
 
 - Datei: `./src/Core/DataController.php`
-- Zeile: 754
+- Zeile: 752
 - Rueckgabe: `void`
 
 ```
@@ -611,17 +845,21 @@ Automatisch generiert am: 2026-11-18 07:11:20
 ### `public static getExceptionsLogPath()`
 
 - Datei: `./src/Core/Debug.php`
-- Zeile: 54
+- Zeile: 59
 - Rueckgabe: `string`
 
 ```
-Kein Docblock gefunden.
+/**
+ * Kurzbeschreibung Funktion getExceptionsLogPath
+ *
+ * @return string
+ */
 ```
 
 ### `public static debug($vars)`
 
 - Datei: `./src/Core/Debug.php`
-- Zeile: 62
+- Zeile: 67
 - Rueckgabe: `void`
 
 ```
@@ -633,7 +871,7 @@ Kein Docblock gefunden.
 ### `private static buildAutoContextForObject($object)`
 
 - Datei: `./src/Core/Debug.php`
-- Zeile: 125
+- Zeile: 130
 - Rueckgabe: `array`
 
 ```
@@ -648,7 +886,7 @@ Kein Docblock gefunden.
 ### `private static extractObjectProperties($object)`
 
 - Datei: `./src/Core/Debug.php`
-- Zeile: 143
+- Zeile: 148
 - Rueckgabe: `array`
 
 ```
@@ -663,7 +901,7 @@ Kein Docblock gefunden.
 ### `public static log($vars)`
 
 - Datei: `./src/Core/Debug.php`
-- Zeile: 168
+- Zeile: 173
 - Rueckgabe: `void`
 
 ```
@@ -675,7 +913,7 @@ Kein Docblock gefunden.
 ### `public static logException($e, $context)`
 
 - Datei: `./src/Core/Debug.php`
-- Zeile: 193
+- Zeile: 198
 - Rueckgabe: `void`
 
 ```
@@ -691,7 +929,7 @@ Kein Docblock gefunden.
 ### `public static dd($vars)`
 
 - Datei: `./src/Core/Debug.php`
-- Zeile: 219
+- Zeile: 224
 - Rueckgabe: `void`
 
 ```
@@ -703,7 +941,7 @@ Kein Docblock gefunden.
 ### `public static handleException($e)`
 
 - Datei: `./src/Core/Debug.php`
-- Zeile: 228
+- Zeile: 233
 - Rueckgabe: `void`
 
 ```
@@ -715,7 +953,7 @@ Kein Docblock gefunden.
 ### `public static handleError($errno, $errstr, $errfile, $errline)`
 
 - Datei: `./src/Core/Debug.php`
-- Zeile: 265
+- Zeile: 270
 - Rueckgabe: `bool`
 
 ```
@@ -727,7 +965,7 @@ Kein Docblock gefunden.
 ### `public static render()`
 
 - Datei: `./src/Core/Debug.php`
-- Zeile: 293
+- Zeile: 298
 - Rueckgabe: `void`
 
 ```
@@ -741,7 +979,7 @@ Kein Docblock gefunden.
 ### `public static getBufferedOutput()`
 
 - Datei: `./src/Core/Debug.php`
-- Zeile: 312
+- Zeile: 317
 - Rueckgabe: `string`
 
 ```
@@ -755,7 +993,7 @@ Kein Docblock gefunden.
 ### `private static renderExceptionScreen($error)`
 
 - Datei: `./src/Core/Debug.php`
-- Zeile: 333
+- Zeile: 338
 - Rueckgabe: `void`
 
 ```
@@ -770,7 +1008,7 @@ Kein Docblock gefunden.
 ### `private static ensureLogTargets()`
 
 - Datei: `./src/Core/Debug.php`
-- Zeile: 351
+- Zeile: 356
 - Rueckgabe: `void`
 
 ```
@@ -1046,7 +1284,7 @@ Kein Docblock gefunden.
 ### `private logProfileDownloadFailure($event, $context)`
 
 - Datei: `./src/Core/GoRequest.php`
-- Zeile: 421
+- Zeile: 422
 - Rueckgabe: `void`
 
 ```
@@ -1060,17 +1298,22 @@ Kein Docblock gefunden.
 ### `private denyDownload($status)`
 
 - Datei: `./src/Core/GoRequest.php`
-- Zeile: 427
+- Zeile: 434
 - Rueckgabe: `never`
 
 ```
-Kein Docblock gefunden.
+/**
+ * Kurzbeschreibung Funktion denyDownload
+ *
+ * @param mixed $status
+ * @return never
+ */
 ```
 
 ### `private showError()`
 
 - Datei: `./src/Core/GoRequest.php`
-- Zeile: 446
+- Zeile: 453
 - Rueckgabe: `void`
 
 ```
@@ -1084,7 +1327,7 @@ Kein Docblock gefunden.
 ### `private setLanguage()`
 
 - Datei: `./src/Core/GoRequest.php`
-- Zeile: 462
+- Zeile: 469
 - Rueckgabe: `void`
 
 ```
@@ -1098,7 +1341,7 @@ Kein Docblock gefunden.
 ### `private showHelpDoc()`
 
 - Datei: `./src/Core/GoRequest.php`
-- Zeile: 484
+- Zeile: 491
 - Rueckgabe: `void`
 
 ```
@@ -1108,7 +1351,7 @@ Kein Docblock gefunden.
 ### `private isSafeRedirectTarget($target)`
 
 - Datei: `./src/Core/GoRequest.php`
-- Zeile: 519
+- Zeile: 526
 - Rueckgabe: `bool`
 
 ```
@@ -1123,7 +1366,7 @@ Kein Docblock gefunden.
 ### `private enforceAccessPolicy()`
 
 - Datei: `./src/Core/GoRequest.php`
-- Zeile: 564
+- Zeile: 571
 - Rueckgabe: `void`
 
 ```
@@ -1158,7 +1401,7 @@ Kein Docblock gefunden.
 ### `private serveLoginAsset()`
 
 - Datei: `./src/Core/GoRequest.php`
-- Zeile: 600
+- Zeile: 609
 - Rueckgabe: `void`
 
 ```
@@ -1172,7 +1415,7 @@ Kein Docblock gefunden.
 ### `private enforceDataAccessPolicy($method)`
 
 - Datei: `./src/Core/GoRequest.php`
-- Zeile: 660
+- Zeile: 669
 - Rueckgabe: `void`
 
 ```
@@ -1187,7 +1430,7 @@ Kein Docblock gefunden.
 ### `private verifyStateChangingRequest()`
 
 - Datei: `./src/Core/GoRequest.php`
-- Zeile: 678
+- Zeile: 687
 - Rueckgabe: `void`
 
 ```
@@ -1201,7 +1444,7 @@ Kein Docblock gefunden.
 ### `private isSameOriginRequest()`
 
 - Datei: `./src/Core/GoRequest.php`
-- Zeile: 695
+- Zeile: 704
 - Rueckgabe: `bool`
 
 ```
@@ -1215,7 +1458,7 @@ Kein Docblock gefunden.
 ### `private denyRequest($status, $message)`
 
 - Datei: `./src/Core/GoRequest.php`
-- Zeile: 724
+- Zeile: 733
 - Rueckgabe: `void`
 
 ```
@@ -1231,7 +1474,7 @@ Kein Docblock gefunden.
 ### `private getRequestCsrfToken()`
 
 - Datei: `./src/Core/GoRequest.php`
-- Zeile: 744
+- Zeile: 753
 - Rueckgabe: `string`
 
 ```
@@ -1245,7 +1488,7 @@ Kein Docblock gefunden.
 ### `private canUseDebugModal()`
 
 - Datei: `./src/Core/GoRequest.php`
-- Zeile: 767
+- Zeile: 776
 - Rueckgabe: `bool`
 
 ```
@@ -1257,7 +1500,7 @@ Kein Docblock gefunden.
 ### `private readDotEnvValue($key)`
 
 - Datei: `./src/Core/GoRequest.php`
-- Zeile: 787
+- Zeile: 796
 - Rueckgabe: `string`
 
 ```
@@ -1269,7 +1512,7 @@ Kein Docblock gefunden.
 ### `private buildDebugModalData()`
 
 - Datei: `./src/Core/GoRequest.php`
-- Zeile: 826
+- Zeile: 835
 - Rueckgabe: `array`
 
 ```
@@ -1283,7 +1526,7 @@ Kein Docblock gefunden.
 ### `private readDebugFile($path)`
 
 - Datei: `./src/Core/GoRequest.php`
-- Zeile: 848
+- Zeile: 857
 - Rueckgabe: `string`
 
 ```
@@ -1295,7 +1538,7 @@ Kein Docblock gefunden.
 ### `private buildInternalUrl($url)`
 
 - Datei: `./src/Core/GoRequest.php`
-- Zeile: 874
+- Zeile: 883
 - Rueckgabe: `string`
 
 ```
@@ -1310,7 +1553,7 @@ Kein Docblock gefunden.
 ### `private getGoRequestDebugVars()`
 
 - Datei: `./src/Core/GoRequest.php`
-- Zeile: 884
+- Zeile: 893
 - Rueckgabe: `array`
 
 ```
@@ -1356,7 +1599,7 @@ Kein Docblock gefunden.
 ### `private redirect($url)`
 
 - Datei: `./src/Core/LoginController.php`
-- Zeile: 160
+- Zeile: 135
 - Rueckgabe: `void`
 
 ```
@@ -1371,7 +1614,7 @@ Kein Docblock gefunden.
 ### `private buildRedirectUrl($url)`
 
 - Datei: `./src/Core/LoginController.php`
-- Zeile: 172
+- Zeile: 147
 - Rueckgabe: `string`
 
 ```
@@ -1386,7 +1629,7 @@ Kein Docblock gefunden.
 ### `private clientIp()`
 
 - Datei: `./src/Core/LoginController.php`
-- Zeile: 182
+- Zeile: 157
 - Rueckgabe: `string`
 
 ```
@@ -1400,7 +1643,7 @@ Kein Docblock gefunden.
 ### `private auditUserRef($username)`
 
 - Datei: `./src/Core/LoginController.php`
-- Zeile: 194
+- Zeile: 169
 - Rueckgabe: `string`
 
 ```
@@ -1415,7 +1658,7 @@ Kein Docblock gefunden.
 ### `private loginKey($username)`
 
 - Datei: `./src/Core/LoginController.php`
-- Zeile: 200
+- Zeile: 184
 - Rueckgabe: `string`
 
 ```
@@ -1430,7 +1673,7 @@ Kein Docblock gefunden.
 ### `private isLoginRateLimited($username)`
 
 - Datei: `./src/Core/LoginController.php`
-- Zeile: 211
+- Zeile: 195
 - Rueckgabe: `bool`
 
 ```
@@ -1445,7 +1688,7 @@ Kein Docblock gefunden.
 ### `private registerLoginFailure($username)`
 
 - Datei: `./src/Core/LoginController.php`
-- Zeile: 228
+- Zeile: 212
 - Rueckgabe: `void`
 
 ```
@@ -1460,7 +1703,7 @@ Kein Docblock gefunden.
 ### `private clearLoginFailures($username)`
 
 - Datei: `./src/Core/LoginController.php`
-- Zeile: 266
+- Zeile: 250
 - Rueckgabe: `void`
 
 ```
@@ -1475,7 +1718,7 @@ Kein Docblock gefunden.
 ### `private isStrictAdminRoleName($roleName)`
 
 - Datei: `./src/Core/LoginController.php`
-- Zeile: 303
+- Zeile: 264
 - Rueckgabe: `bool`
 
 ```
@@ -1491,22 +1734,24 @@ Kein Docblock gefunden.
 
 ## `./src/Core/LogModel.php`
 
-### `public __construct()`
+### `public __construct($db)`
 
 - Datei: `./src/Core/LogModel.php`
-- Zeile: 31
+- Zeile: 33
 - Rueckgabe: `mixed|null`
 
 ```
 /**
- * Bezieht die gemeinsame PDO-Verbindung aus dem Database-Singleton.
+ * Bezieht standardmäßig die gemeinsame PDO-Verbindung aus dem Database-Singleton.
+ *
+ * @param PDO|null $db Optionale Datenbankverbindung.
  */
 ```
 
 ### `public getAllLogs($limit, $offset, $search)`
 
 - Datei: `./src/Core/LogModel.php`
-- Zeile: 44
+- Zeile: 46
 - Rueckgabe: `array`
 
 ```
@@ -1523,7 +1768,7 @@ Kein Docblock gefunden.
 ### `public countLogs($search)`
 
 - Datei: `./src/Core/LogModel.php`
-- Zeile: 74
+- Zeile: 73
 - Rueckgabe: `int`
 
 ```
@@ -1532,6 +1777,34 @@ Kein Docblock gefunden.
  *
  * @param string|null $search Teiltext für Benutzername, vertrauenswürdige IP oder Remote-IP.
  * @return int Zahl der passenden Logeinträge.
+ */
+```
+
+### `public getCurrentMonthStats()`
+
+- Datei: `./src/Core/LogModel.php`
+- Zeile: 94
+- Rueckgabe: `array`
+
+```
+/**
+ * Summiert Verbindungen und protokollierten Traffic nach Verbindungsbeginn im aktuellen Datenbankmonat.
+ *
+ * @return array{connections: int, received_gb: float, sent_gb: float, total_gb: float}
+ */
+```
+
+### `private searchFilter($search, $params)`
+
+- Datei: `./src/Core/LogModel.php`
+- Zeile: 126
+- Rueckgabe: `string`
+
+```
+/**
+ * Baut für beide Logabfragen denselben Filter mit getrennten PDO-Platzhaltern.
+ *
+ * @param array<string, string> $params Bindewerte der Abfrage.
  */
 ```
 
@@ -1555,10 +1828,24 @@ Kein Docblock gefunden.
  */
 ```
 
-### `public listSystems()`
+### `public hasClientKey($uid)`
 
 - Datei: `./src/Core/ProfileService.php`
 - Zeile: 47
+- Rueckgabe: `?bool`
+
+```
+/**
+ * Prueft den vom Easy-RSA-Skript installierten privaten Benutzerschluessel.
+ *
+ * @return bool|null True bei vorhandenem Schluessel, false wenn er fehlt, null wenn die Pruefung nicht moeglich ist.
+ */
+```
+
+### `public listSystems()`
+
+- Datei: `./src/Core/ProfileService.php`
+- Zeile: 80
 - Rueckgabe: `array`
 
 ```
@@ -1572,7 +1859,7 @@ Kein Docblock gefunden.
 ### `public createDownload($sessionUid, $requestedUid, $system)`
 
 - Datei: `./src/Core/ProfileService.php`
-- Zeile: 77
+- Zeile: 110
 - Rueckgabe: `array`
 
 ```
@@ -1586,7 +1873,7 @@ Kein Docblock gefunden.
 ### `private isVpnActive($user)`
 
 - Datei: `./src/Core/ProfileService.php`
-- Zeile: 154
+- Zeile: 187
 - Rueckgabe: `bool`
 
 ```
@@ -1596,7 +1883,7 @@ Kein Docblock gefunden.
 ### `private isAdminRole($roleName)`
 
 - Datei: `./src/Core/ProfileService.php`
-- Zeile: 169
+- Zeile: 202
 - Rueckgabe: `bool`
 
 ```
@@ -1606,7 +1893,7 @@ Kein Docblock gefunden.
 ### `private readTemplate($system)`
 
 - Datei: `./src/Core/ProfileService.php`
-- Zeile: 181
+- Zeile: 214
 - Rueckgabe: `string`
 
 ```
@@ -1616,7 +1903,7 @@ Kein Docblock gefunden.
 ### `private readOptionalTemplateFile($system, $name)`
 
 - Datei: `./src/Core/ProfileService.php`
-- Zeile: 199
+- Zeile: 232
 - Rueckgabe: `?string`
 
 ```
@@ -1626,7 +1913,7 @@ Kein Docblock gefunden.
 ### `private readClientFiles($uid)`
 
 - Datei: `./src/Core/ProfileService.php`
-- Zeile: 221
+- Zeile: 254
 - Rueckgabe: `array`
 
 ```
@@ -1638,7 +1925,7 @@ Kein Docblock gefunden.
 ### `private validateClientFiles($files, $uid)`
 
 - Datei: `./src/Core/ProfileService.php`
-- Zeile: 258
+- Zeile: 297
 - Rueckgabe: `void`
 
 ```
@@ -1648,7 +1935,7 @@ Kein Docblock gefunden.
 ### `private normalizeTlsAuthKey($key)`
 
 - Datei: `./src/Core/ProfileService.php`
-- Zeile: 291
+- Zeile: 330
 - Rueckgabe: `string`
 
 ```
@@ -1658,7 +1945,7 @@ Kein Docblock gefunden.
 ### `private buildClientConfig($template, $files)`
 
 - Datei: `./src/Core/ProfileService.php`
-- Zeile: 335
+- Zeile: 374
 - Rueckgabe: `string`
 
 ```
@@ -1668,7 +1955,7 @@ Kein Docblock gefunden.
 ### `private createZipInMemory($files)`
 
 - Datei: `./src/Core/ProfileService.php`
-- Zeile: 369
+- Zeile: 408
 - Rueckgabe: `string`
 
 ```
@@ -1913,124 +2200,16 @@ Kein Docblock gefunden.
 
 ## `./src/Core/Session.php`
 
-### `public __construct($db, $lifetime)`
+### `public static start($lifetime)`
 
 - Datei: `./src/Core/Session.php`
-- Zeile: 47
-- Rueckgabe: `mixed|null`
-
-```
-/**
- * Registriert diese Instanz als PHP-Sessionhandler und setzt sichere Cookie-Optionen.
- *
- * @param PDO $db Datenbankverbindung für `sessions2`.
- * @param int $lifetime Cookie- und Session-Laufzeit in Sekunden.
- */
-```
-
-### `public open($savePath, $sessionName)`
-
-- Datei: `./src/Core/Session.php`
-- Zeile: 76
-- Rueckgabe: `bool`
-
-```
-/**
- * Akzeptiert das Öffnen des Session-Speichers; PDO benötigt kein separates Öffnen.
- *
- * @param string $savePath Von PHP übergebener Speicherpfad (wird nicht verwendet).
- * @param string $sessionName Von PHP übergebener Sitzungsname (wird nicht verwendet).
- * @return bool True bei Erfolg, sonst false.
- */
-```
-
-### `public close()`
-
-- Datei: `./src/Core/Session.php`
-- Zeile: 86
-- Rueckgabe: `bool`
-
-```
-/**
- * Akzeptiert das Schließen des Session-Speichers; es sind keine Ressourcen freizugeben.
- *
- * @return bool True bei Erfolg, sonst false.
- */
-```
-
-### `public read($id)`
-
-- Datei: `./src/Core/Session.php`
-- Zeile: 97
-- Rueckgabe: `string|false`
-
-```
-/**
- * Liest nicht abgelaufene Sitzungsdaten aus `sessions2`; Datenbankfehler werden protokolliert und als leere Session behandelt.
- *
- * @param string $id PHP-Session-ID als Datenbankschlüssel.
- * @return string|false Rueckgabewert der Funktion.
- */
-```
-
-### `public write($id, $data)`
-
-- Datei: `./src/Core/Session.php`
-- Zeile: 125
-- Rueckgabe: `bool`
-
-```
-/**
- * Ersetzt den Datensatz der Session mit Ablaufzeit, Zeitstempeln und serialisierten Daten.
- *
- * @param string $id PHP-Session-ID.
- * @param string $data Von PHP serialisierte Sessiondaten.
- * @return bool True bei Erfolg, sonst false.
- */
-```
-
-### `public destroy($id)`
-
-- Datei: `./src/Core/Session.php`
-- Zeile: 157
-- Rueckgabe: `bool`
-
-```
-/**
- * Löscht den Datensatz der angegebenen Session; bei Datenbankfehler wird protokolliert und Erfolg signalisiert.
- *
- * @param string $id Zu löschende PHP-Session-ID.
- * @return bool True bei Erfolg, sonst false.
- */
-```
-
-### `public gc($max_lifetime)`
-
-- Datei: `./src/Core/Session.php`
-- Zeile: 177
-- Rueckgabe: `int|false`
-
-```
-/**
- * Entfernt alle abgelaufenen Sitzungsdatensätze; bei Fehler wird protokolliert und 0 zurückgegeben.
- *
- * @param int $max_lifetime PHP-Parameter der GC-Schnittstelle; die Bereinigung nutzt stattdessen `expiry < NOW()`.
- * @return int|false Rueckgabewert der Funktion.
- */
-```
-
-### `public static start($db, $lifetime)`
-
-- Datei: `./src/Core/Session.php`
-- Zeile: 201
+- Zeile: 33
 - Rueckgabe: `void`
 
 ```
 /**
  * Startet bei Bedarf die native PHP-Session mit striktem Modus und sicheren Cookie-Optionen.
- * Der übergebene PDO-Handler wird derzeit nicht aktiviert; Fehler beim Start werden von PHP behandelt.
  *
- * @param PDO $db Datenbankverbindung (aktuell ungenutzt, für den optionalen PDO-Handler vorgesehen).
  * @param int $lifetime Cookie-Laufzeit in Sekunden.
  */
 ```
@@ -2038,7 +2217,7 @@ Kein Docblock gefunden.
 ### `public static regenerateId()`
 
 - Datei: `./src/Core/Session.php`
-- Zeile: 233
+- Zeile: 55
 - Rueckgabe: `void`
 
 ```
@@ -2052,7 +2231,7 @@ Kein Docblock gefunden.
 ### `public static setVar($key, $value)`
 
 - Datei: `./src/Core/Session.php`
-- Zeile: 243
+- Zeile: 65
 - Rueckgabe: `void`
 
 ```
@@ -2064,7 +2243,7 @@ Kein Docblock gefunden.
 ### `public static getVar($key, $default)`
 
 - Datei: `./src/Core/Session.php`
-- Zeile: 251
+- Zeile: 73
 - Rueckgabe: `mixed`
 
 ```
@@ -2076,7 +2255,7 @@ Kein Docblock gefunden.
 ### `public static removeVar($key)`
 
 - Datei: `./src/Core/Session.php`
-- Zeile: 259
+- Zeile: 81
 - Rueckgabe: `void`
 
 ```
@@ -2088,7 +2267,7 @@ Kein Docblock gefunden.
 ### `public static isUser()`
 
 - Datei: `./src/Core/Session.php`
-- Zeile: 267
+- Zeile: 89
 - Rueckgabe: `bool`
 
 ```
@@ -2100,7 +2279,7 @@ Kein Docblock gefunden.
 ### `public static isAdmin()`
 
 - Datei: `./src/Core/Session.php`
-- Zeile: 275
+- Zeile: 97
 - Rueckgabe: `bool`
 
 ```
@@ -2112,7 +2291,7 @@ Kein Docblock gefunden.
 ### `public static getUser()`
 
 - Datei: `./src/Core/Session.php`
-- Zeile: 324
+- Zeile: 146
 - Rueckgabe: `?array`
 
 ```
@@ -2124,7 +2303,7 @@ Kein Docblock gefunden.
 ### `public static setUser($user)`
 
 - Datei: `./src/Core/Session.php`
-- Zeile: 332
+- Zeile: 154
 - Rueckgabe: `void`
 
 ```
@@ -2136,7 +2315,7 @@ Kein Docblock gefunden.
 ### `public static destroyAll()`
 
 - Datei: `./src/Core/Session.php`
-- Zeile: 340
+- Zeile: 162
 - Rueckgabe: `void`
 
 ```
@@ -2148,7 +2327,7 @@ Kein Docblock gefunden.
 ### `public static getCsrfToken()`
 
 - Datei: `./src/Core/Session.php`
-- Zeile: 360
+- Zeile: 182
 - Rueckgabe: `string`
 
 ```
@@ -2160,7 +2339,7 @@ Kein Docblock gefunden.
 ### `public static verifyCsrfToken($token)`
 
 - Datei: `./src/Core/Session.php`
-- Zeile: 375
+- Zeile: 197
 - Rueckgabe: `bool`
 
 ```
@@ -2175,7 +2354,7 @@ Kein Docblock gefunden.
 ### `private static toBool($value)`
 
 - Datei: `./src/Core/Session.php`
-- Zeile: 395
+- Zeile: 217
 - Rueckgabe: `bool`
 
 ```
@@ -2190,7 +2369,7 @@ Kein Docblock gefunden.
 ### `private static isStrictAdminRoleName($roleName)`
 
 - Datei: `./src/Core/Session.php`
-- Zeile: 417
+- Zeile: 239
 - Rueckgabe: `bool`
 
 ```
@@ -2568,6 +2747,180 @@ Kein Docblock gefunden.
 
 <hr style="border:0; height:5px; background:#1e90ff;">
 
+## `./src/Core/VersionCheckService.php`
+
+### `public __construct($hostname, $cacheDirectory, $statusFile, $dnsLookup)`
+
+- Datei: `./src/Core/VersionCheckService.php`
+- Zeile: 43
+- Rueckgabe: `mixed|null`
+
+```
+/**
+ * Konfiguriert die Versionsprüfung und den hostbezogenen Cache.
+ *
+ * @param string $hostname DNS-Hostname für die TXT-Abfrage; Leerraum und abschließende Punkte werden entfernt.
+ * @param string $cacheDirectory Verzeichnis für die JSON-Cachedatei.
+ * @param string $statusFile JSON-Datei mit den installierten Versionen und dem Migrationsstatus.
+ * @param callable|null $dnsLookup Optionale DNS-Abfrage für Tests; erhält den Hostnamen und liefert DNS-Datensätze oder false.
+ */
+```
+
+### `public getNewerVersion()`
+
+- Datei: `./src/Core/VersionCheckService.php`
+- Zeile: 65
+- Rueckgabe: `?string`
+
+```
+/**
+ * Vergleicht die höchste lokale Version mit dem Cache oder, falls nötig, einem DNS-TXT-Ergebnis.
+ *
+ * Ein gültiger Cacheeintrag verhindert für zwölf Stunden eine weitere DNS-Abfrage,
+ * auch wenn die vorherige Abfrage keine Version geliefert hat.
+ *
+ * @return string|null Neuere Version im Format X.Y.Z oder null, wenn kein Hinweis angezeigt werden soll.
+ */
+```
+
+### `public static getCachedReleaseVersion($hostname, $cacheDirectory)`
+
+- Datei: `./src/Core/VersionCheckService.php`
+- Zeile: 98
+- Rueckgabe: `?string`
+
+```
+/**
+ * Liest die gespeicherte Release-Version für das Update, ohne DNS abzufragen.
+ *
+ * Auch abgelaufene Einträge werden berücksichtigt. Ungültiges JSON wird gelöscht,
+ * sofern die Datei seit dem Lesen nicht ausgetauscht wurde.
+ *
+ * @param string $hostname DNS-Hostname zur Auswahl der zugehörigen Cachedatei.
+ * @param string $cacheDirectory Verzeichnis der JSON-Cachedatei.
+ * @return string|null Gültige gespeicherte Version oder null bei fehlendem bzw. ungültigem Eintrag.
+ * @throws \RuntimeException Bei ungültigem Hostnamen oder unsicherem bzw. fehlgeschlagenem Dateizugriff.
+ */
+```
+
+### `private static cacheFilePath($hostname, $cacheDirectory)`
+
+- Datei: `./src/Core/VersionCheckService.php`
+- Zeile: 145
+- Rueckgabe: `string`
+
+```
+/**
+ * Bildet den Cachedateipfad aus dem Verzeichnis und dem SHA-256-Hash des normalisierten Hostnamens.
+ *
+ * @param string $hostname Normalisierter DNS-Hostname.
+ * @param string $cacheDirectory Verzeichnis für die Cachedatei.
+ * @return string Pfad zur hostbezogenen JSON-Datei.
+ */
+```
+
+### `private readInstalledVersion()`
+
+- Datei: `./src/Core/VersionCheckService.php`
+- Zeile: 158
+- Rueckgabe: `?string`
+
+```
+/**
+ * Ermittelt die höchste installierte Version anhand der Schlüssel der Statusdatei.
+ *
+ * Die Datei enthält Versionsschlüssel mit Listen ausgeführter Migrationen.
+ * Fehlende, nicht lesbare oder ungültige Statusdaten werden protokolliert.
+ *
+ * @return string|null Höchste Version gemäß version_compare() oder null, wenn keine gefunden wird.
+ */
+```
+
+### `private lookupVersion()`
+
+- Datei: `./src/Core/VersionCheckService.php`
+- Zeile: 213
+- Rueckgabe: `?string`
+
+```
+/**
+ * Fragt TXT-Datensätze ab und validiert deren Inhalt als vollständige Version X.Y.Z.
+ *
+ * Ungültige Datensätze werden ignoriert. Wiederholungen derselben Version sind
+ * zulässig; mehrere unterschiedliche gültige Versionen sind nicht eindeutig.
+ *
+ * @return string|null Eindeutige gültige Version oder null bei Fehler bzw. fehlendem eindeutigen Ergebnis.
+ */
+```
+
+### `private readCache()`
+
+- Datei: `./src/Core/VersionCheckService.php`
+- Zeile: 248
+- Rueckgabe: `?array`
+
+```
+/**
+ * Liest und validiert einen noch gültigen Cacheeintrag für die reguläre Versionsprüfung.
+ *
+ * Ein Zeitstempel in der Zukunft oder ein mindestens zwölf Stunden alter Eintrag
+ * wird verworfen. Ein Array mit version = null bedeutet eine gespeicherte
+ * erfolglose Abfrage und ist von einem fehlenden Cacheeintrag zu unterscheiden.
+ *
+ * @return array{version: string|null}|null Gültiger Eintrag oder null, wenn der Cache nicht verwendbar ist.
+ */
+```
+
+### `private static parseCache($cache)`
+
+- Datei: `./src/Core/VersionCheckService.php`
+- Zeile: 274
+- Rueckgabe: `?array`
+
+```
+/**
+ * Prüft Struktur und Werte eines dekodierten JSON-Cacheeintrags, unabhängig von dessen Alter.
+ *
+ * @param mixed $cache Dekodierte Daten mit ganzzahligem Unix-Zeitstempel checked_at und version als X.Y.Z oder null.
+ * @return array{checked_at: int, version: string|null}|null Validierter Eintrag oder null bei ungültigen Daten.
+ */
+```
+
+### `private writeCache($version)`
+
+- Datei: `./src/Core/VersionCheckService.php`
+- Zeile: 301
+- Rueckgabe: `void`
+
+```
+/**
+ * Speichert den aktuellen Zeitstempel und das DNS-Ergebnis über eine temporäre JSON-Datei.
+ *
+ * Auch null wird als erfolgloses Ergebnis gespeichert. Dateisystemfehler werden
+ * stillschweigend behandelt, damit sie den normalen Betrieb nicht beeinträchtigen.
+ *
+ * @param string|null $version Gültige DNS-Version im Format X.Y.Z oder null.
+ */
+```
+
+### `private isNewer($availableVersion, $installedVersion)`
+
+- Datei: `./src/Core/VersionCheckService.php`
+- Zeile: 328
+- Rueckgabe: `bool`
+
+```
+/**
+ * Vergleicht die verfügbare mit der installierten Version mittels version_compare().
+ *
+ * @param string|null $availableVersion Verfügbare Version oder null, wenn keine ermittelt wurde.
+ * @param string $installedVersion Installierte Version.
+ * @return bool True nur, wenn eine verfügbare Version neuer als die installierte ist.
+ */
+```
+
+<hr style="border:0; height:5px; background:#1e90ff;">
+
 ## `./src/Templates/Account.php`
 
 ### `public index()`
@@ -2614,7 +2967,7 @@ Kein Docblock gefunden.
 
 ```
 /**
- * Fuehrt index entsprechend der internen Logik aus.
+ * Zeigt den ersten Teil nur dann an, wenn der betreffende Benutzer Admin ist
  *
  * @return string Rueckgabe als Text.
  */
@@ -2729,7 +3082,7 @@ Kein Docblock gefunden.
 ### `public __construct($title, $content, $data)`
 
 - Datei: `./src/Templates/Template.php`
-- Zeile: 36
+- Zeile: 38
 - Rueckgabe: `mixed|null`
 
 ```
@@ -2745,7 +3098,7 @@ Kein Docblock gefunden.
 ### `private loadPart($name, $vars)`
 
 - Datei: `./src/Templates/Template.php`
-- Zeile: 51
+- Zeile: 53
 - Rueckgabe: `string`
 
 ```
@@ -2762,7 +3115,7 @@ Kein Docblock gefunden.
 ### `public render()`
 
 - Datei: `./src/Templates/Template.php`
-- Zeile: 79
+- Zeile: 81
 - Rueckgabe: `string`
 
 ```
@@ -2774,10 +3127,25 @@ Kein Docblock gefunden.
  */
 ```
 
+### `private renderVersionNotice()`
+
+- Datei: `./src/Templates/Template.php`
+- Zeile: 127
+- Rueckgabe: `string`
+
+```
+/**
+ * Sucht nach neuer Version des OpenVPN-WebAdmin auf dem angegebenen DNS Eintrag
+ * Zeigt dann die "Spinner-Box" nur dem Admin an
+ *
+ * @return string Spinner-Box
+ */
+```
+
 ### `private rewriteOpUrls($html)`
 
 - Datei: `./src/Templates/Template.php`
-- Zeile: 123
+- Zeile: 162
 - Rueckgabe: `string`
 
 ```
@@ -3113,7 +3481,7 @@ Kein Docblock gefunden.
 ### `private static flagIcon($countryCode)`
 
 - Datei: `./src/Util/Lang.php`
-- Zeile: 297
+- Zeile: 300
 - Rueckgabe: `string`
 
 ```
@@ -3127,7 +3495,7 @@ Kein Docblock gefunden.
 ### `private static sanitizeLangCode($lang)`
 
 - Datei: `./src/Util/Lang.php`
-- Zeile: 322
+- Zeile: 325
 - Rueckgabe: `string`
 
 ```
@@ -3141,7 +3509,7 @@ Kein Docblock gefunden.
 ### `private static sanitizeAvailable($lang)`
 
 - Datei: `./src/Util/Lang.php`
-- Zeile: 337
+- Zeile: 340
 - Rueckgabe: `string`
 
 ```
@@ -3233,3 +3601,4 @@ Kein Docblock gefunden.
 ```
 
 <hr style="border:0; height:5px; background:#1e90ff;">
+

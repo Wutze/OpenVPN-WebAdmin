@@ -13,7 +13,7 @@
  * @copyright   2025 OpenVPN-WebAdmin
  * @link        https://github.com/Wutze/OpenVPN-WebAdmin
  * @see         Internal Documentation ~/doc/
- * @version     2.0.1
+ * @version     2.1.0
  */
 
 declare(strict_types=1);
@@ -28,17 +28,51 @@ final class MigrationRunner
     private string $statusFile;
     private string $migrationsDirectory;
 
+    /**
+     * Initialisiert eine neue Instanz des MigrationRunner
+     *
+     * Der Konstruktor speichert die Pfade zur Status-Datei und zum Migrationsverzeichnis.
+     * Diese werden für alle nachfolgenden Migrationsoperationen verwendet.
+     *
+     * @param string $statusFile Der absolute Pfad zur JSON-Statusdatei, in der der Migrationsstatus gespeichert wird
+     * @param string $migrationsDirectory Der absolute Pfad zum Verzeichnis mit den Migrationsskripten
+     *
+     * @return void
+     */
     public function __construct(string $statusFile, string $migrationsDirectory)
     {
         $this->statusFile = $statusFile;
         $this->migrationsDirectory = $migrationsDirectory;
     }
 
+    /**
+     * Validiert ein Versionsnummer-Format
+     *
+     * Prüft, ob eine Versionsnummer dem gültigen Format entspricht (z.B. "2.1.0").
+     * Das erwartete Format ist: `MAJOR.MINOR.PATCH` mit numerischen Komponenten.
+     *
+     * @param string $version Die zu validierende Versionsnummer
+     *
+     * @return bool `true`, wenn die Version dem Format `X.Y.Z` entspricht, andernfalls `false`
+     */
     public static function validVersion(string $version): bool
     {
         return preg_match(self::VERSION_PATTERN, $version) === 1;
     }
 
+    /**
+     * Initialisiert den Migrationsvorgang mit einer Startversion
+     *
+     * Diese Funktion erstellt die Statusdatei und legt darin fest, von welcher Version
+     * aus die Migrationen durchgeführt werden. Dies ist die erste Operation vor allen
+     * anderen Migrationsvorgängen. Throws eine Exception, falls die Statusdatei bereits existiert.
+     *
+     * @param string $version Die Startversion im Format X.Y.Z (z.B. "2.0.0")
+     *
+     * @return void
+     *
+     * @throws RuntimeException Wenn die Version ungültig ist oder die Statusdatei bereits existiert
+     */
     public function initialize(string $version): void
     {
         if (!self::validVersion($version)) {
@@ -52,6 +86,18 @@ final class MigrationRunner
         });
     }
 
+    /**
+     * Validiert die Zielversion vor der Migration
+     *
+     * Prüft, ob die Zielversion gültig ist und ob ein Downgrade ausgeschlossen werden kann.
+     * Die Zielversion darf nicht kleiner als die aktuelle Version sein, da Downgrades nicht unterstützt werden.
+     *
+     * @param string $targetVersion Die gewünschte Zielversion im Format X.Y.Z (z.B. "2.1.0")
+     *
+     * @return void
+     *
+     * @throws RuntimeException Wenn die Zielversion ungültig ist oder ein Downgrade versucht wird
+     */
     public function validateTarget(string $targetVersion): void
     {
         if (!self::validVersion($targetVersion)) {
@@ -65,6 +111,32 @@ final class MigrationRunner
         });
     }
 
+    /**
+     * Führt ausstehende Migrationen bis zur Zielversion durch
+     *
+     * Diese Funktion ist das Herzstück der Migrationsfunktionalität. Sie:
+     * - Sucht nach SQL-Skripten im Migrationsverzeichnis, die zwischen der aktuellen und Zielversion liegen
+     * - Liest die Skripte in numerisch aufsteigender Reihenfolge aus
+     * - Führt sie über den bereitgestellten Callback aus
+     * - Aktualisiert die Statusdatei nach jedem erfolgreichen Skript
+     * - Gibt den Fortschritt auf der Konsole aus
+     *
+     * Die SQL-Skripte müssen nach dem Muster `{Zahl}.update.sql` benannt sein (z.B. `001.update.sql`, `002.update.sql`).
+     * Die Verzeichnisstruktur ist: `{migrationsDirectory}/{version}/{Zahl}.update.sql`
+     *
+     * @param string $targetVersion Die gewünschte Zielversion im Format X.Y.Z
+     * @param callable $execute Ein Callback mit Signatur `function(string $sql, string $filePath): void`,
+     *                           der die SQL-Migration ausführt. Der Parameter $sql enthält den SQL-Code,
+     *                           $filePath ist der relative Pfad (z.B. "2.1.0/001.update.sql")
+     *
+     * @return void
+     *
+     * @throws RuntimeException Wenn:
+     *                          - Die Zielversion ungültig ist
+     *                          - Ein Downgrade versucht wird
+     *                          - Das Migrationsverzeichnis nicht lesbar ist
+     *                          - SQL-Skripte leer oder unlesbar sind
+     */
     public function run(string $targetVersion, callable $execute): void
     {
         if (!self::validVersion($targetVersion)) {
@@ -129,6 +201,39 @@ final class MigrationRunner
         });
     }
 
+    /**
+     * Liest und validiert den aktuellen Migrationsstatus aus der Statusdatei
+     *
+     * Diese private Hilfsfunktion lädt die JSON-Statusdatei und validiert deren Struktur.
+     * Sie prüft:
+     * - Dass die Datei existiert und keine Symlink ist
+     * - Dass der JSON-Inhalt gültig ist
+     * - Dass Versionsnummern dem gültigen Format entsprechen
+     * - Dass eine und nur eine Startversion existiert
+     * - Dass keine Version älter als die Startversion ist
+     *
+     * Die Statusdatei speichert, welche Migrationen bereits durchgeführt wurden.
+     * Format der Statusdatei (JSON):
+     * ```json
+     * {
+     *   "2.0.0": ["StartVersion"],
+     *   "2.0.1": ["001.update.sql", "002.update.sql"],
+     *   "2.1.0": ["001.update.sql"]
+     * }
+     * ```
+     *
+     * @return array Ein Array mit drei Elementen:
+     *               - [0] Das Statusarray mit allen Versionen und angewendeten Migrationen
+     *               - [1] Die Startversion (als String)
+     *               - [2] Die höchste/aktuellste Version (als String)
+     *
+     * @throws RuntimeException Wenn:
+     *                          - Die Statusdatei nicht existiert oder eine Symlink ist
+     *                          - Das JSON-Format ungültig ist
+     *                          - Versionsnummern ungültig sind
+     *                          - Keine oder mehrere Startversionen existieren
+     *                          - Versionen älter als die Startversion vorhanden sind
+     */
     private function readStatus(): array
     {
         if (is_link($this->statusFile) || !is_file($this->statusFile)) {
@@ -171,6 +276,30 @@ final class MigrationRunner
         return [$status, $start, $latest];
     }
 
+    /**
+     * Führt eine Aktion unter Verwendung eines Dateisperrmechanismus aus
+     *
+     * Diese private Hilfsfunktion stellt sicher, dass nur eine Migration gleichzeitig ausgeführt wird.
+     * Sie:
+     * - Erstellt das Statusdatei-Verzeichnis, falls es nicht existiert
+     * - Erstellt eine Lock-Datei (`.lock`)
+     * - Versucht, die Lock-Datei exklusiv zu sperren
+     * - Führt die übergebene Funktion aus
+     * - Gibt die Lock-Datei frei
+     *
+     * Dies verhindert Race Conditions bei gleichzeitigen Migrationen von mehreren Prozessen.
+     *
+     * @param callable $action Ein Callback mit Signatur `function(): void`, der die
+     *                          zu schützende Aktion ausführt
+     *
+     * @return void
+     *
+     * @throws RuntimeException Wenn:
+     *                          - Das Verzeichnis nicht erstellt werden kann
+     *                          - Die Lock-Datei eine Symlink ist
+     *                          - Die Lock-Datei nicht geöffnet werden kann
+     *                          - Die exklusive Sperrung fehlschlägt (z.B. weil eine andere Migration läuft)
+     */
     private function withLock(callable $action): void
     {
         $directory = dirname($this->statusFile);
@@ -196,6 +325,35 @@ final class MigrationRunner
         }
     }
 
+    /**
+     * Speichert den Migrationsstatus in die Statusdatei
+     *
+     * Diese private Hilfsfunktion persistiert den aktuellen Migrationsstatus sicher:
+     * - Konvertiert das Statusarray zu formatiertem JSON
+     * - Schreibt den JSON in eine temporäre Datei
+     * - Setzt Dateiberechtigungen auf 0644
+     * - Ersetzt die ursprüngliche Statusdatei atomar durch die temporäre Datei
+     * - Räumt temporäre Dateien auf
+     *
+     * Die atomare Ersetzung verhindert, dass die Statusdatei in einem inkonsistenten Zustand ist.
+     *
+     * @param array $status Das Statusarray mit dem Format:
+     *                       ```
+     *                       [
+     *                           'version1' => ['StartVersion'],
+     *                           'version2' => ['001.update.sql', '002.update.sql'],
+     *                           ...
+     *                       ]
+     *                       ```
+     *
+     * @return void
+     *
+     * @throws RuntimeException Wenn:
+     *                          - Die temporäre Datei nicht erstellt werden kann
+     *                          - Das JSON nicht geschrieben werden kann
+     *                          - Die Dateiberechtigungen nicht gesetzt werden können
+     *                          - Die Datei nicht ersetzt werden kann
+     */
     private function saveStatus(array $status): void
     {
         $json = json_encode($status, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES | JSON_THROW_ON_ERROR) . "\n";

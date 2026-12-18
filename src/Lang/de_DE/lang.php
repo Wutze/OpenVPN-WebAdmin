@@ -13,7 +13,7 @@
  * @copyright   2025 OpenVPN-WebAdmin
  * @link        https://github.com/Wutze/OpenVPN-WebAdmin
  * @see         Internal Documentation ~/doc/
- * @version     2.0.0
+ * @version     2.1.0
  */
 
 $message = [
@@ -22,12 +22,11 @@ $message = [
     '_BRAND_NAME' => 'OpenVPN WebAdmin',
     '_HOME' => 'Home [HELP_DOC/other/:TEXT]',
     '_WELCOME' => 'Willkommen [HELP_DOC/other/:TEXT]',
-    '_WELCOME_MESSAGE' => 'Willkommen im OpenVPN Webadmin',
     '_UNKNOWN_USER' => 'Unbekannt',
     '_ROLE_USER' => 'User',
     '_ERROR' => 'Fehler',
     '_BACK_TO_LOGIN' => 'Zurueck zum Login',
-    '_ERROR_PAGE_NOT_FOUND' => 'Fehlerseite nicht gefunden.',
+    '_ERROR_PAGE_NOT_FOUND' => 'Seite nicht gefunden.',
     '_ACCESS_DENIED' => 'Zugriff verweigert',
     '_ACCESS_DENIED_TEXT' => 'Dieser Bereich ist nur fuer Admin-Benutzer freigeschaltet.',
 
@@ -225,6 +224,38 @@ $message = [
     'HELP_DOC_LOADING' => 'Dokumentation wird geladen …',
     'HELP_DOC_NOT_AVAILABLE' => 'Dokumentation noch nicht vorhanden.',
     'HELP_DOC_CLOSE' => 'Schließen',
+    '_DEBUG' => 'Debug',
 ];
 
+
+
+
+
+/**
+ * A custom language file replaces the ‘keys’ with your own values
+ * @var mixed
+ */
+$self = __DIR__ . '/lang.self.php';
+
+if (is_file($self)) {
+    $custom = include $self;
+
+    if (is_array($custom)) {
+        $message = array_replace($message, $custom);
+    }
+}
+
 return $message;
+
+/**
+ * Example for your lang.self.php
+ * copy key and define with your own value
+<?php
+
+return [
+
+    '_HOME' => 'Hello all, here find you -> [HELP_DOC/other/:TEXT]',
+    '_ERROR_PAGE_NOT_FOUND' => 'Page lost',
+
+];
+ */

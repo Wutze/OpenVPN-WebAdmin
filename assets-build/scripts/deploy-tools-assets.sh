@@ -9,11 +9,12 @@ TARGET_DIR="${1:-}"
 ARCHIVE_PATH="${2:-${DEFAULT_ARCHIVE}}"
 SHA_PATH="${3:-${DEFAULT_SHA}}"
 TMP_DIR=""
+TOOLS_DIR_NAME="${TOOLS_DIR_NAME:-tools}"
 
 usage() {
   cat <<EOF
 Usage:
-  $(basename "$0") <target_public_dir> [archive_path] [sha256_file]
+  [TOOLS_DIR_NAME=tools] $(basename "$0") <target_public_dir> [archive_path] [sha256_file]
 
 Example:
   $(basename "$0") /srv/www/openvpn-webadmin/public
@@ -77,10 +78,10 @@ main() {
     exit 1
   }
 
-  install -d -m 0755 "${TARGET_DIR}/tools"
-  rsync -a --delete "${TMP_DIR}/tools/" "${TARGET_DIR}/tools/"
+  install -d -m 0755 "${TARGET_DIR}/${TOOLS_DIR_NAME}"
+  rsync -a --delete "${TMP_DIR}/tools/" "${TARGET_DIR}/${TOOLS_DIR_NAME}/"
 
-  echo "Deployed tools assets to: ${TARGET_DIR}/tools"
+  echo "Deployed tools assets to: ${TARGET_DIR}/${TOOLS_DIR_NAME}"
 }
 
 main "$@"

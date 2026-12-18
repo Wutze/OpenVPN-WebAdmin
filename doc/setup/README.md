@@ -1,46 +1,38 @@
 # Overview
 
-## Installation
-
 [🇩🇪 German documentation](README_DE.md)
 
 [🇬🇧 English documentation](README.md)
 
 [🇫🇷 French documentation](README_FR.md)
 
+## Installation
+
 ### System requirements
 
 Developed and tested on **Debian 13**. A bare-bones operating system with `wget` is sufficient. The installation script automatically installs all required libraries, depending on the selected setup configuration.
 
-The setup requires a **configured MariaDB database**, which can be hosted locally or remotely. A database, a corresponding user and the required permissions must be in place for the setup to work correctly.
+The setup requires a **configured MariaDB database**, which can be hosted locally or remotely. If needed, and if you select the appropriate option during installation, the setup can also install a local database.
 
 ## Setup
 
-Run the setup as `root`.
-
-If you want to install the latest version, use the following script:
+Run the setup as `root`:
 
 ```bash
 bash <(wget -qO- 'https://github.com/Wutze/OpenVPN-WebAdmin/raw/refs/heads/main/setup.sh')
 ```
 
-If you want to install **release 2.0.0**, use the following script:
-
-```bash
-bash <(wget -qO- 'https://github.com/Wutze/OpenVPN-WebAdmin/raw/refs/tags/2.0.0/setup.sh')
-```
-
-The setup is multilingual.
-
-Follow the questions and instructions. The OpenVPN-WebAdmin frontend will be installed first. Currently, only the Apache configuration has been tested. Nginx support will follow.
+The setup is available in German, English and French. Follow the questions and instructions. The OpenVPN-WebAdmin frontend is installed first.
 
 You can choose between several options, which should hopefully be self-explanatory.
 
-The update script can select the cached release tag or the latest commits on a branch. It does not query DNS: if no valid cached version is available, it asks for a branch and uses its latest commits; malformed cache JSON is removed. An older valid cache entry is accepted. The installed Git releases and individual database migrations are recorded in `storage/updates/setup-status.json`, whose highest version is also used for update notices. A new installation records its Git start version. For an older installation without a status file, the update asks for and confirms the installed start version once; it must match the actual software and database state to avoid skipping or repeating migrations. An existing status at the former `storage/update/setup-status.json` path is moved to the new path; if both files exist, resolve the conflict before updating. Versioned migration files are run in order; an update with no migrations does not require a database connection. Release documentation in `doc/versions/` is independent of version detection and database migrations.
+During setup, you can enable or disable the automatic version check. If enabled, the TXT record of the configured host (default: `ovpn.361-grad.eu`) is checked. A notification appears only if the record contains a newer valid version in `X.Y.Z` format. The result, including DNS errors, is cached in `storage/cache/` for 12 hours; there are no downloads or automatic updates. The option and DNS host can be changed in `config/config.php` using `update_check` and `update_check_dns_host`.
 
-If a migration fails, inspect the database and status before retrying. MySQL/MariaDB DDL may already have taken effect even if a SQL file fails partway through or its status cannot be saved. Downgrades are not supported.
+The installed version is determined from the highest version key in `storage/updates/setup-status.json`. If the file is missing or invalid, no update notification is displayed.
 
-Once the setup has completed successfully and the Apache web server has been configured, you can log in using the credentials you entered earlier.
+Once setup has completed successfully and the web server has been configured, you can log in using the credentials you entered earlier.
+
+At the very end, the setup refers you to `firewall-install.sh`. I recommend using it, as it automatically configures routing and interfaces. Of course, you can also do this manually; the choice is yours. One small note: `firewall.conf` will probably need to be adjusted to match your network interfaces.
 
 ![OpenVPN-WebAdmin Setup](../img/setup-demo.gif)
 
@@ -52,15 +44,9 @@ Next, run the following script:
 /opt/openvpn-webadmin-src/server/installation/openvpn-setup-easyrsa.sh
 ```
 
-The setup ensures that Easy-RSA and the OpenVPN server are installed. As no keys have been generated yet, the setup will ask you for some details required to issue the certificates.
+The setup ensures that Easy-RSA and the OpenVPN server are installed. As no keys have been generated yet, the setup asks for some details required to issue the certificates. The script then takes a few minutes, as generating the `dh.pem` file in particular can take some time.
 
-The script will then take a few minutes to complete, as generating the `dh.pem` file in particular can take some time.
-
-Once completed successfully, you will have a working OpenVPN configuration. However, connections to the server will not yet be possible. You still need to create users and generate their keys.
-
-At the very end, the setup references `firewall-install.sh`. I would recommend using it, as it automatically configures routing and network interfaces. Of course, you can also do this manually; it's entirely up to you.
-
-One small note: `firewall.conf` will probably need to be adjusted to match your network interfaces.
+Once completed successfully, you will have a working OpenVPN configuration. However, connections to the server will not yet be possible. You must first create users and generate their keys.
 
 ### Creating users
 
@@ -74,36 +60,28 @@ You can choose either to renew the server certificate or to generate certificate
 
 ## Important
 
-**After setting up and installing the OpenVPN server, it is recommended that you reboot the entire system. Only after the reboot can you be sure that connections to the server will work.**
+**After setup and installation of the OpenVPN server, it is recommended that you reboot the entire system. Only after the reboot can you be sure that connections to the server will work.**
 
 ## System update
 
 You can run a system update at any time using the following script:
 
 ```bash
+cd /opt/openvpn-webadmin-src
+git pull
 /opt/openvpn-webadmin-src/server/installation/update.sh
 ```
 
-Your local repository at `/opt/openvpn-webadmin-src/` should now be up to date. Your website will then be updated from this repository.
+Your local repository at `/opt/openvpn-webadmin-src/` should then be up to date. Your website is subsequently updated from this repository. Your configuration files are not changed. Your own `style.css` and other customisations are also preserved.
 
-Your configuration files will not be changed. Your own `style.css` and other customisations will also remain untouched.
+If a migration fails, the update stops. Before trying again, check the database and status file: in particular, MySQL/MariaDB DDL statements may already have been executed if a SQL file fails partway through or its status cannot be saved. Migration files should therefore be repeatable wherever possible. Downgrades are not supported.
 
 It's your system – customise it however you like. ;)
 
-No additional files will be deleted. Only modified system files will be replaced with the latest versions without prompting you.
+No additional files are deleted. Only modified system files are replaced with the latest versions without prompting you.
 
-### Note
+## Android client – Important!
 
-Some of you may find the help texts particularly useful. However, I have not yet found a way to add custom help texts or extend the existing ones without having those changes overwritten during an update.
+Connection problems may occur when setting up the OpenVPN client on Android. Configure the client as shown in the image.
 
-This is, however, on my wishlist.
-
-## Android Client – Important!
-
-When configuring the OpenVPN client on Android, connection problems may occur. Please configure the client as shown in the image.
-
-![Android OpenVPN configuration](../img/de.blinkt.openvpn.png)## Android Client – Important!
-
-When configuring the OpenVPN client on Android, connection problems may occur. Please configure the client as shown in the image.
-
-![Android OpenVPN configuration](../img/de.blinkt.openvpn.png)
+![Image](../img/de.blinkt.openvpn.png)

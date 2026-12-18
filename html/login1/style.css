@@ -12,11 +12,6 @@
     padding: 1.25rem;
 }
 
-.login1-card {
-    width: 100%;
-    max-width: 430px;
-}
-
 .login1-page {
     min-height: 100vh;
     margin: 0;
@@ -29,8 +24,17 @@
 
 .login-box {
     width: 360px;
-    background-image: url("../img/bg.png");
+    background-image: url('/loginasset?file=bg.png');
+    background-position: center;
+    background-repeat: no-repeat;
+    background-size: cover;
     box-shadow: 0 0 5px rgba(0, 16, 31, 0.918), 0 1px 5px rgba(0, 16, 31, 0.2);
+}
+
+.login1-card {
+    background: transparent;
+    color: #ffffff !important;
+    opacity: 0.7;
 }
 
 .login-logo {

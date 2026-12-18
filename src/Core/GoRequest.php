@@ -13,7 +13,7 @@
  * @copyright   2025 OpenVPN-WebAdmin
  * @link        https://github.com/Wutze/OpenVPN-WebAdmin
  * @see         Internal Documentation ~/doc/
- * @version     2.0.0
+ * @version     2.1.0
  */
 
 namespace Micro\OpenvpnWebadmin\Core;
@@ -271,7 +271,13 @@ private function showDocumentation(): void
  */
 private function showProfiles(): void
     {
-        $content = (new Profiles())->index((new ProfileService())->listSystems(), Session::isAdmin());
+        $profiles = new ProfileService();
+        $user = Session::getUser();
+        $content = (new Profiles())->index(
+            $profiles->listSystems(),
+            Session::isAdmin(),
+            $profiles->hasClientKey((int)($user['uid'] ?? 0))
+        );
         $this->renderPage('OpenVPN WebAdmin - Konfigurationsdateien', $content, 'profiles');
     }
 
@@ -389,6 +395,7 @@ private function downloadProfile(): void
                 'profile download failed (session UID ' . $sessionUid
                     . ', requested UID ' . ($requestedUid ?? 'self')
                     . ', system ' . $system . ')'
+                    . ($e->getPrevious() !== null ? ': ' . $e->getPrevious()->getMessage() : '')
             );
             $this->denyDownload(404);
         }
@@ -424,6 +431,12 @@ private function downloadProfile(): void
         error_log('[OpenVPN WebAdmin] profile download ' . $event . ': ' . ($json === false ? '{}' : $json));
     }
 
+    /**
+     * Kurzbeschreibung Funktion denyDownload
+     *
+     * @param mixed $status
+     * @return never
+     */
     private function denyDownload(int $status): never
     {
         http_response_code($status);

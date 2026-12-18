@@ -12,7 +12,7 @@
  * @copyright   2025 OpenVPN-WebAdmin
  * @link        https://github.com/Wutze/OpenVPN-WebAdmin
  * @see         Internal Documentation ~/doc/
- * @version     2.0.0
+ * @version     2.1.0
  */
 
 :root {
@@ -184,7 +184,7 @@ del{
   background-attachment: fixed;
 }
 
-.main-sidebar {
+.app-sidebar {
   background-color: #0d1b2a !important;
   color: #e6edf7 !important;
 }
@@ -196,7 +196,6 @@ del{
 .sidebar-dark-primary .nav-link {
   color: #dce7f6 !important;
   border-radius: 0.45rem;
-  margin: 0.1rem 0.45rem;
   background: linear-gradient(20deg, rgba(131, 133, 11, 0.75), rgba(13, 184, 218, 0.85)) !important;
 }
 
@@ -209,7 +208,6 @@ del{
 .sidebar-dark-primary .donate-link {
   color: #343a40 !important;
   border-radius: 0.45rem;
-  padding: 1px;
   font-size: 0.9rem;
   display: flex;
   align-items: center;
@@ -222,18 +220,18 @@ del{
   background: linear-gradient(110deg, #1d57a8 0%, #e5e8ec 30%, #c4c9d0 50%, #f0f2f4 65%, #b9bec5 100%) !important;
 }
 
-.main-sidebar .sidebar {
+.app-sidebar .sidebar {
   display: flex;
   flex-direction: column;
 }
 
-.main-sidebar .sidebar > nav {
+.app-sidebar .sidebar > nav {
   display: flex;
   flex: 1;
   flex-direction: column;
 }
 
-.main-sidebar .sidebar > nav > .donate-nav {
+.app-sidebar .sidebar > nav > .donate-nav {
   margin-top: 2px;
 }
 
@@ -249,20 +247,23 @@ del{
   color: #ffffff !important;
 }
 
-.main-header, .main-footer{
+.app-header, .app-footer{
   background: linear-gradient(110deg, #083344, #0a4f5d 62%, #0b7285);
   color: #ffffff !important;
   border-color: rgba(255, 255, 255, 0.18);
 }
 
-.brand-link, .navbar-nav{
-  background-color: rgba(6, 26, 52, 0.72);
+.app-footer {
+  font-size: 0.8rem;
+}
+
+.brand-link {
   text-decoration: none;
   color: #ffffff;
 }
 
-.navbar-light .navbar-nav .nav-link {
-  color: #ffffff !important;
+.app-header .navbar-nav{
+  color: #ffffff;
 }
 
 .content-wrapper {
@@ -287,9 +288,9 @@ del{
 
 .table thead th,
 .thead-dark th {
-  background-color: #0b3b52 !important;
-  color: #f5fbff !important;
+  color: #f5fbff;
   border-color: #0f4f6f !important;
+  background: linear-gradient(180deg, var(--ovpn-primary), var(--ovpn-primary-strong));
 }
 
 .btn-primary {
@@ -388,6 +389,10 @@ body.debug-browser-max-open {
 .small.text-muted,
 small.text-muted {
   color: #0c812a !important;
+}
+
+.error {
+  color: #f80019 !important;
 }
 
 .dashboard-card {

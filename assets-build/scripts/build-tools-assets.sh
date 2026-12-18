@@ -1,4 +1,21 @@
 #!/usr/bin/env bash
+# this File is part of OpenVPN-WebAdmin - (c) 2026 OpenVPN-WebAdmin
+#
+# NOTICE OF LICENSE
+#
+# GNU AFFERO GENERAL PUBLIC LICENSE V3
+# that is bundled with this package in the file LICENSE.md.
+# It is also available through the world-wide-web at this URL:
+# https://www.gnu.org/licenses/agpl-3.0.en.html
+#
+#
+# @author    Wutze
+# @copyright 2026 OpenVPN-WebAdmin
+# @link			https://github.com/Wutze/OpenVPN-WebAdmin
+# @see				Internal Documentation ~/doc/
+# @version		2.1.0
+# @todo			new issues report here please https://github.com/Wutze/OpenVPN-WebAdmin/issues
+
 set -euo pipefail
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
@@ -60,7 +77,7 @@ main() {
   mkdir -p "${TOOLS_DIR}" "${OUTPUT_DIR}"
 
   # Direct paths used by the app templates
-  copy_tree "${NODE_MODULES_DIR}/admin-lte/dist" "${TOOLS_DIR}/AdminLTE-3.2.0/dist"
+  copy_tree "${NODE_MODULES_DIR}/admin-lte/dist" "${TOOLS_DIR}/AdminLTE4/dist"
   copy_tree "${NODE_MODULES_DIR}/bootstrap/dist" "${TOOLS_DIR}/bootstrap5"
   copy_tree "${NODE_MODULES_DIR}/bootstrap-table/dist" "${TOOLS_DIR}/bootstrap-table/dist"
   copy_tree "${NODE_MODULES_DIR}/bootstrap-datepicker/dist" "${TOOLS_DIR}/int/bootstrap-datepicker/dist"

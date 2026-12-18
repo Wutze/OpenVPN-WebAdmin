@@ -79,6 +79,9 @@ function initProfiles() {
 
   const table = document.getElementById('profile-users-table');
   const selection = document.getElementById('profileUserSelection');
+  const keyStatus = document.getElementById('profileKeyStatus');
+  const ownKeyStatus = document.getElementById('profile-downloads').dataset.ownKeyStatus;
+  let selectedKeyStatus = ownKeyStatus;
   let selectedUid = null;
   let selectedName = '';
   const escapeAttribute = (value) => String(value ?? '').replace(/[&<>"']/g, (char) => ({
@@ -91,14 +94,31 @@ function initProfiles() {
 
   const updateDownloadLinks = () => {
     downloads.forEach((link) => {
-      const url = new URL(link.href, window.location.href);
+      const url = new URL(link.dataset.downloadUrl, window.location.href);
       if (selectedUid === null) {
         url.searchParams.delete('uid');
       } else {
         url.searchParams.set('uid', selectedUid);
       }
-      link.href = url.toString();
+      const enabled = selectedKeyStatus === 'available';
+      link.classList.toggle('disabled', !enabled);
+      if (enabled) {
+        link.href = url.toString();
+        link.removeAttribute('aria-disabled');
+        link.removeAttribute('tabindex');
+      } else {
+        link.removeAttribute('href');
+        link.setAttribute('aria-disabled', 'true');
+        link.setAttribute('tabindex', '-1');
+      }
     });
+    if (keyStatus) {
+      keyStatus.textContent = selectedKeyStatus === 'available' ? '' : (
+        selectedKeyStatus === 'missing'
+          ? t('_USER_KEY_MISSING', 'Aktiv: RSA-Schluessel fehlt; Shellscript ausfuehren.')
+          : t('_USER_KEY_UNKNOWN', 'Aktiv: RSA-Schluessel konnte nicht geprueft werden.')
+      );
+    }
     if (selection) {
       selection.textContent = selectedUid === null
         ? t('_PROFILE_USERS_DOWNLOADING_SELF', 'Download fuer den eigenen Benutzer.')
@@ -128,7 +148,7 @@ function initProfiles() {
       {
         field: 'select',
         title: t('_PROFILE_USERS_ACTION', 'Auswahl'),
-        formatter: (_value, row) => `<button type="button" class="btn btn-sm btn-outline-primary js-select-profile-user" data-uid="${Number(row.uid)}" data-name="${escapeAttribute(row.uname)}">${t('_PROFILE_USERS_SELECT', 'Auswaehlen')}</button>`,
+        formatter: (_value, row) => `<button type="button" class="btn btn-sm btn-outline-primary js-select-profile-user" data-uid="${Number(row.uid)}" data-name="${escapeAttribute(row.uname)}" data-key-status="${row.has_client_key === true ? 'available' : (row.has_client_key === false ? 'missing' : 'unknown')}">${t('_PROFILE_USERS_SELECT', 'Auswaehlen')}</button>`,
       },
     ],
   });
@@ -143,6 +163,7 @@ function initProfiles() {
     if (!Number.isSafeInteger(uid) || uid <= 0) return;
     selectedUid = String(uid);
     selectedName = button.dataset.name || '';
+    selectedKeyStatus = button.dataset.keyStatus;
     updateDownloadLinks();
   });
 
@@ -151,6 +172,7 @@ function initProfiles() {
     ownUserButton.addEventListener('click', () => {
       selectedUid = null;
       selectedName = '';
+      selectedKeyStatus = ownKeyStatus;
       updateDownloadLinks();
     });
   }

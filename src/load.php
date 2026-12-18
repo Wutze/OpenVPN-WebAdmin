@@ -13,7 +13,7 @@
  * @copyright   2025 OpenVPN-WebAdmin
  * @link        https://github.com/Wutze/OpenVPN-WebAdmin
  * @see         Internal Documentation ~/doc/
- * @version     2.0.0
+ * @version     2.1.0
  */
 
 /**
@@ -143,9 +143,22 @@ header(
     "connect-src 'self'; frame-ancestors 'none'; base-uri 'self'; form-action 'self'"
 );
 
+/**
+ * For Developer
+ * define in .env file
+ * DEVELOPMENT and SITETOOLS for CSS, JS
+ */
 
+if ( getenv('DEVELOPMENT') === 'true') {
+    define('_SITETOOLS', getenv('SITETOOLS'));
+} else { 
+    define('_SITETOOLS', $config['sitetools']);
+}
 
-define('_SITETOOLS', $config['sitetools']);
+if ( getenv('PREVIEW') === 'true') {
+    define('_PREVIEW', getenv('PREVIEW'));
+}
+
 define('_URL_REWRITE', $envRewrite);
 define(
     '_APP_BASE_PATH',

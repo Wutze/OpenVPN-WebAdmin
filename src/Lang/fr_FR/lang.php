@@ -13,10 +13,10 @@
  * @copyright   2025 OpenVPN-WebAdmin
  * @link        https://github.com/Wutze/OpenVPN-WebAdmin
  * @see         Internal Documentation ~/doc/
- * @version     2.0.0
+ * @version     2.1.0
  */
 
-return [
+$message = [
     '_LANG_CODE' => 'fr_FR',
     '_SITE_TITLE' => 'OVPN-Webadmin',
     '_BRAND_NAME' => 'OpenVPN WebAdmin',
@@ -27,7 +27,7 @@ return [
     '_ROLE_USER' => 'Utilisateur',
     '_ERROR' => 'Erreur',
     '_BACK_TO_LOGIN' => 'Retour au login',
-    '_ERROR_PAGE_NOT_FOUND' => 'Page d\'erreur introuvable.',
+    '_ERROR_PAGE_NOT_FOUND' => 'Page introuvable.',
     '_ACCESS_DENIED' => 'Acces refuse',
     '_ACCESS_DENIED_TEXT' => 'Cette zone est reservee aux administrateurs.',
 
@@ -42,7 +42,7 @@ return [
 
     '_MENU_DASHBOARD' => 'Tableau de bord',
     '_MENU_ACCOUNT' => 'Mon compte',
-    '_MENU_PROFILES' => 'Telechargements de config',
+    '_MENU_PROFILES' => 'Telecharge config',
     '_MENU_ADMIN' => 'Admin',
     '_MENU_USERS' => 'Utilisateurs',
     '_MENU_LOGS' => 'Journaux',
@@ -225,4 +225,38 @@ return [
     'HELP_DOC_LOADING' => 'Chargement de la documentation…',
     'HELP_DOC_NOT_AVAILABLE' => 'Documentation non disponible pour le moment.',
     'HELP_DOC_CLOSE' => 'Fermer',
+    '_DEBUG' => 'Debug',
 ];
+
+
+
+
+
+/**
+ * A custom language file replaces the ‘keys’ with your own values
+ * @var mixed
+ */
+$self = __DIR__ . '/lang.self.php';
+
+if (is_file($self)) {
+    $custom = include $self;
+
+    if (is_array($custom)) {
+        $message = array_replace($message, $custom);
+    }
+}
+
+return $message;
+
+/**
+ * Example for your lang.self.php
+ * copy key and define with your own value
+<?php
+
+return [
+
+    '_HOME' => 'Hello all, here find you -> [HELP_DOC/other/:TEXT]',
+    '_ERROR_PAGE_NOT_FOUND' => 'Page lost',
+
+];
+ */

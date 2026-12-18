@@ -13,7 +13,7 @@
  * @copyright   2025 OpenVPN-WebAdmin
  * @link        https://github.com/Wutze/OpenVPN-WebAdmin
  * @see         Internal Documentation ~/doc/
- * @version     2.0.0
+ * @version     2.1.0
  */
 
 namespace Micro\OpenvpnWebadmin\Core;
@@ -76,7 +76,13 @@ private function handleGet(string $select): void
                 $limit = max(1, (int)($_GET['limit'] ?? 10));
                 $offset = max(0, (int)($_GET['offset'] ?? 0));
                 $search = trim((string)($_GET['search'] ?? ''));
-                $this->json((new UserModel())->getVpnProfileUsers($limit, $offset, $search));
+                $users = (new UserModel())->getVpnProfileUsers($limit, $offset, $search);
+                $profiles = new ProfileService();
+                foreach ($users['rows'] as &$user) {
+                    $user['has_client_key'] = $profiles->hasClientKey((int)$user['uid']);
+                }
+                unset($user);
+                $this->json($users);
                 break;
             case 'config':
                 $this->requireAdminJson();
@@ -245,6 +251,10 @@ private function handleUserAction(): void
                     $current = Session::getUser();
                     if (($current['name'] ?? '') === $username) {
                         $this->json(['status' => 'error', 'message' => $this->msg('_API_USER_DELETE_SELF_FORBIDDEN')], 422);
+                    }
+
+                    if (defined('_PREVIEW')) {
+                        $this->json(['status' => 'error', 'message' => $this->msg('_API_USER_DELETE_FORBIDDEN')], 422);
                     }
 
                     $model->deleteUser($username);

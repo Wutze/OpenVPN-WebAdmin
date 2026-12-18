@@ -13,7 +13,7 @@
      * @copyright   2025 OpenVPN-WebAdmin
      * @link        https://github.com/Wutze/OpenVPN-WebAdmin
      * @see         Internal Documentation ~/doc/
-     * @version     2.0.0
+     * @version     2.1.0
      */
 
 namespace Micro\OpenvpnWebadmin\Core;
@@ -51,6 +51,11 @@ private static array $buffer = [];
         set_error_handler([self::class, 'handleError']);
     }
 
+    /**
+     * Kurzbeschreibung Funktion getExceptionsLogPath
+     *
+     * @return string
+     */
     public static function getExceptionsLogPath(): string
     {
         return self::$exceptionsLogfile;
@@ -295,9 +300,9 @@ public static function render(): void
         if (!self::$debug || self::$env !== 'development') {
             return;
         }
-
-        echo '<div style="position:fixed;right:10px;bottom:10px;z-index:99999;padding:6px 10px;border-radius:6px;background:#111;color:#fff;font:12px/1.2 monospace;opacity:.9">DEBUG=true (development)</div>';
-
+        if (Session::isAdmin()){
+            echo '<div style="position:fixed;right:10px;bottom:10px;z-index:99999;padding:6px 10px;border-radius:6px;background:#111;color:#fff;font:12px/1.2 monospace;opacity:.9">DEBUG=true (development)</div>';
+        }
         $buffered = self::getBufferedOutput();
         if ($buffered !== '') {
             echo $buffered;

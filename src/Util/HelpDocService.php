@@ -29,7 +29,7 @@ namespace Micro\OpenvpnWebadmin\Util;
  */
 class HelpDocService
 {
-    private const DOC_DIR = __DIR__ . '/../../doc';
+    private const DOC_DIR = __DIR__ . '/../../doc/Lang';
     private const FALLBACK_LANG = 'de_DE';
     private const NAME_PATTERN = '/\A[A-Za-z0-9_-]{1,64}\z/';
     private const IMAGE_PATH_PATTERN = '/\A[A-Za-z0-9._-]+(?:\/[A-Za-z0-9._-]+)*\z/';

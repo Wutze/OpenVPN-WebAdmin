@@ -13,7 +13,7 @@
  * @copyright   2025 OpenVPN-WebAdmin
  * @link        https://github.com/Wutze/OpenVPN-WebAdmin
  * @see         Internal Documentation ~/doc/
- * @version     2.0.1
+ * @version     2.1.0
  */
 
 namespace Micro\OpenvpnWebadmin\Templates;
@@ -92,12 +92,12 @@ public function __construct(string $title = 'WebAdmin', string $content = '', ar
 
         $html = <<<HTML
 {$htmlHead}
-    <div class="wrapper">
+    <div class="app-wrapper">
         {$header}
         {$sidebar}
 
     <!-- Inhalt -->
-    <div class="content-wrapper">
+    <div class="content-wrapper app-main">
         <section class="content p-3">
             {$this->content}
         </section>
@@ -118,6 +118,12 @@ HTML;
         return $html;
     }
 
+    /**
+     * Sucht nach neuer Version des OpenVPN-WebAdmin auf dem angegebenen DNS Eintrag
+     * Zeigt dann die "Spinner-Box" nur dem Admin an
+     *
+     * @return string Spinner-Box
+     */
     private function renderVersionNotice(): string
     {
         $config = $GLOBALS['config'] ?? [];
@@ -143,7 +149,7 @@ HTML;
         }
 
         $safeVersion = htmlspecialchars($newerVersion, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
-        return '<div class="spinner-box"style="position:fixed;right:10px;bottom:40px;z-index:99999;padding:6px 10px;border-radius:6px;color:#000;font:12px/1.2 monospace;opacity:.9">'
+        return '<div class="spinner-box" style="position:fixed;right:10px;bottom:40px;z-index:99999;padding:6px 10px;border-radius:6px;color:#000;font:12px/1.2 monospace;opacity:.9">'
             . 'Update available: ' . $safeVersion . '</div>';
     }
 

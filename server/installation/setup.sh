@@ -14,11 +14,10 @@
 # @copyright 2026 OpenVPN-WebAdmin
 # @link			https://github.com/Wutze/OpenVPN-WebAdmin
 # @see				Internal Documentation ~/doc/
-# @version		2.0.0
+# @version		2.0.4
 # @todo			new issues report here please https://github.com/Wutze/OpenVPN-WebAdmin/issues
 
-# shellcheck disable=SC1091
-# shellcheck disable=SC2034
+
 
 set -euo pipefail
 
@@ -28,12 +27,13 @@ source "${SCRIPT_DIR}/functions.sh"
 
 REPO_URL=""
 REPO_BRANCH=""
+REPO_TAG="${OVPN_SETUP_TAG:-}"
 SOURCE_DIR=""
 DEPLOY_DIR=""
 WEB_OWNER=""
 WEB_GROUP=""
 LOGIN_THEME=""
-SITETOOLS=""
+SITETOOLS="/tools"
 
 DB_HOST=""
 DB_PORT=""
@@ -56,7 +56,7 @@ WEBSERVER_CONFIGURE="no"
 WEBSERVER_TARGET=""
 WEBSERVER_MODE="standalone"
 WEBSERVER_SUBDIR="/openvpnwebadmin"
-WEBSERVER_SERVER_NAME="_"
+WEBSERVER_SERVER_NAME=""
 ENABLE_REWRITE="no"
 ASSETS_ALLOW_NPM_FALLBACK="yes"
 UPDATE_CHECK="yes"
@@ -121,7 +121,7 @@ edit_single_input() {
         "login2" "login2" \
         "login3" "login3"
       ;;
-    SITETOOLS) ask_input SITETOOLS "${MSG_SITETOOLS:-Local sitetools path (no external URL)}" "${SITETOOLS}" ;;
+#    SITETOOLS) ask_input SITETOOLS "${MSG_SITETOOLS:-Local sitetools path (no external URL)}" "${SITETOOLS}" ;;
     DB_HOST) ask_input DB_HOST "${MSG_DB_HOST:-Database host}" "${DB_HOST}" ;;
     DB_PORT) ask_input DB_PORT "${MSG_DB_PORT:-Database port}" "${DB_PORT}" ;;
     DB_NAME) ask_input DB_NAME "${MSG_DB_NAME:-Database name}" "${DB_NAME}" ;;
@@ -196,7 +196,6 @@ review_inputs_menu() {
       "WEB_OWNER" "$(input_preview WEB_OWNER)" \
       "WEB_GROUP" "$(input_preview WEB_GROUP)" \
       "LOGIN_THEME" "$(input_preview LOGIN_THEME)" \
-      "SITETOOLS" "$(input_preview SITETOOLS)" \
       "DB_HOST" "$(input_preview DB_HOST)" \
       "DB_PORT" "$(input_preview DB_PORT)" \
       "DB_NAME" "$(input_preview DB_NAME)" \
@@ -299,7 +298,9 @@ collect_inputs() {
   show_section "${MSG_SECTION_INPUT:-Installation parameters}"
 
   ask_input REPO_URL "${MSG_REPO_URL:-Repository URL}" "${INSTALL_REPO_URL}"
-  ask_input REPO_BRANCH "${MSG_REPO_BRANCH:-Repository branch}" "${INSTALL_REPO_BRANCH}"
+  if [ -z "${REPO_TAG}" ]; then
+    ask_input REPO_BRANCH "${MSG_REPO_BRANCH:-Repository branch}" "${INSTALL_REPO_BRANCH}"
+  fi
   ask_input SOURCE_DIR "${MSG_SOURCE_DIR:-Local source directory}" "${INSTALL_SOURCE_DIR}"
   ask_input DEPLOY_DIR "${MSG_DEPLOY_DIR:-WebAdmin target directory}" "${DEFAULT_DEPLOY_DIR}"
   ask_input WEB_OWNER "${MSG_WEB_OWNER:-Web owner user}" "${DEFAULT_WEB_OWNER}"
@@ -400,6 +401,11 @@ validate_inputs() {
   if [[ "${SITETOOLS}" =~ ^https?:// ]]; then
     fatal "${MSG_SITETOOLS_EXTERNAL_FORBIDDEN:-External sitetools URLs are not allowed.}"
   fi
+  SITETOOLS_DIR="${SITETOOLS#/}"
+  SITETOOLS_DIR="${SITETOOLS_DIR%/}"
+  if [[ ! "${SITETOOLS_DIR}" =~ ^[A-Za-z0-9._-]+(/[A-Za-z0-9._-]+)*$ ]] || [[ "/${SITETOOLS_DIR}/" == *"/../"* ]]; then
+    fatal "${MSG_SITETOOLS_INVALID:-Invalid sitetools path. Use a local path like /tools.}"
+  fi
 
   ensure_absolute_path "${SOURCE_DIR}" || fatal "${MSG_PATH_ABSOLUTE_REQUIRED:-Path must be absolute}: ${SOURCE_DIR}"
   ensure_absolute_path "${DEPLOY_DIR}" || fatal "${MSG_PATH_ABSOLUTE_REQUIRED:-Path must be absolute}: ${DEPLOY_DIR}"
@@ -471,50 +477,17 @@ ensure_npm_runtime() {
 
 build_and_deploy_tools_assets() {
   show_section "${MSG_SECTION_ASSETS:-Frontend assets}"
-
-  local assets_dir="${DEPLOY_DIR}/assets-build"
-  local build_script="${assets_dir}/scripts/build-tools-assets.sh"
-  local deploy_script="${assets_dir}/scripts/deploy-tools-assets.sh"
-  local archive_path="${assets_dir}/release/tools-assets.tar.gz"
-  local archive_sha="${assets_dir}/release/tools-assets.tar.gz.sha256"
-
-  [ -d "${assets_dir}" ] || fatal "${MSG_MISSING_DIR:-Missing required directory}: ${assets_dir}"
-  [ -f "${deploy_script}" ] || fatal "${MSG_MISSING_FILE:-Missing required file}: ${deploy_script}"
-
-  if [ -f "${archive_path}" ]; then
-    info "${MSG_ASSETS_USE_ARCHIVE:-Using prebuilt frontend asset archive}"
-    if [ -f "${archive_sha}" ]; then
-      run_with_spinner "Deploying frontend assets" \
-        bash "${deploy_script}" "${DEPLOY_DIR}/public" "${archive_path}" "${archive_sha}"
-    else
-      run_with_spinner "Deploying frontend assets" \
-        bash "${deploy_script}" "${DEPLOY_DIR}/public" "${archive_path}"
-    fi
-    ok "${MSG_ASSETS_DONE:-Frontend assets are ready in /tools.}"
-    return 0
-  fi
-
-  [ -f "${build_script}" ] || fatal "${MSG_MISSING_FILE:-Missing required file}: ${build_script}"
-  [ "${ASSETS_ALLOW_NPM_FALLBACK}" = "yes" ] || fatal "${MSG_ASSETS_ARCHIVE_MISSING:-Prebuilt asset archive missing and npm fallback is disabled.}"
-
-  warn "${MSG_ASSETS_ARCHIVE_MISSING_FALLBACK:-Prebuilt asset archive missing. Using npm fallback build.}"
-  ensure_npm_runtime
-  info "${MSG_ASSETS_BUILD:-Building local frontend asset package}"
-  run_with_spinner \
-    "${MSG_ASSETS_BUILD:-Building local frontend asset package}" \
-    bash -c 'cd "$1" && bash "$2"' \
-    _ "${assets_dir}" "${build_script}"
-  info "${MSG_ASSETS_DEPLOY:-Deploying frontend assets to public/tools}"
-  run_with_spinner "Deploying frontend assets" \
-    bash "${deploy_script}" "${DEPLOY_DIR}/public"
-
-  ok "${MSG_ASSETS_DONE:-Frontend assets are ready in /tools.}"
+  deploy_tools_assets "${SOURCE_DIR}" "${DEPLOY_DIR}" "${SITETOOLS_DIR}" "setup"
 }
 
 show_summary() {
   show_section "${MSG_SECTION_SUMMARY:-Summary}"
   echo " ${MSG_REPO_URL:-Repository URL}: ${REPO_URL}"
-  echo " ${MSG_REPO_BRANCH:-Repository branch}: ${REPO_BRANCH}"
+  if [ -n "${REPO_TAG}" ]; then
+    echo " ${MSG_REPO_TAG:-Repository tag}: ${REPO_TAG}"
+  else
+    echo " ${MSG_REPO_BRANCH:-Repository branch}: ${REPO_BRANCH}"
+  fi
   echo " ${MSG_SOURCE_DIR:-Local source directory}: ${SOURCE_DIR}"
   echo " ${MSG_DEPLOY_DIR:-WebAdmin target directory}: ${DEPLOY_DIR}"
   echo " ${MSG_WEB_OWNER:-Web owner user}: ${WEB_OWNER}:${WEB_GROUP}"
@@ -584,17 +557,27 @@ sync_source_repo() {
     info "${MSG_REPO_UPDATE:-Updating existing source repository}"
     run_with_spinner "Fetching repository updates" \
       git -C "${SOURCE_DIR}" fetch --all --prune
-    run_with_spinner "Checking out branch ${REPO_BRANCH}" \
-      git -C "${SOURCE_DIR}" checkout "${REPO_BRANCH}"
-    run_with_spinner "Pulling branch ${REPO_BRANCH}" \
-      git -C "${SOURCE_DIR}" pull --ff-only origin "${REPO_BRANCH}"
+    if [ -n "${REPO_TAG}" ]; then
+      run_with_spinner "Checking out tag ${REPO_TAG}" \
+        git -C "${SOURCE_DIR}" checkout "tags/${REPO_TAG}"
+    else
+      run_with_spinner "Checking out branch ${REPO_BRANCH}" \
+        git -C "${SOURCE_DIR}" checkout "${REPO_BRANCH}"
+      run_with_spinner "Pulling branch ${REPO_BRANCH}" \
+        git -C "${SOURCE_DIR}" pull --ff-only origin "${REPO_BRANCH}"
+    fi
   elif [ -d "${SOURCE_DIR}" ] && [ -n "$(ls -A "${SOURCE_DIR}" 2>/dev/null)" ]; then
     fatal "${MSG_SOURCE_NOT_EMPTY:-Source directory exists and is not empty}: ${SOURCE_DIR}"
   else
     info "${MSG_REPO_CLONE:-Cloning repository}"
     mkdir -p "$(dirname "${SOURCE_DIR}")"
-    run_with_spinner "Cloning repository" \
-      git clone --branch "${REPO_BRANCH}" "${REPO_URL}" "${SOURCE_DIR}"
+    if [ -n "${REPO_TAG}" ]; then
+      run_with_spinner "Cloning repository with tag ${REPO_TAG}" \
+        git clone --branch "tags/${REPO_TAG}" "${REPO_URL}" "${SOURCE_DIR}"
+    else
+      run_with_spinner "Cloning repository" \
+        git clone --branch "${REPO_BRANCH}" "${REPO_URL}" "${SOURCE_DIR}"
+    fi
   fi
 
   INSTALL_VERSION="$(git_release_version "${SOURCE_DIR}")" || fatal "Cannot determine installation version from an accessible Git release tag."
@@ -613,11 +596,45 @@ deploy_application_files() {
   [ -d "${scripts_source_dir}" ] || fatal "${MSG_MISSING_DIR:-Missing required directory}: ${scripts_source_dir}"
 
   mkdir -p "${DEPLOY_DIR}"
+  ## First install to Web Directory
   run_with_spinner "Deploying application files" \
     rsync -a \
-      --exclude '.git' \
-      --exclude 'vendor/' \
-      --exclude '/storage/' \
+      --exclude='/.git/' \
+      --exclude='/server/' \
+      --exclude='/tests/' \
+      --exclude='/assets-build/' \
+      --exclude='/.gitignore' \
+      --exclude='/setup.sh' \
+      --exclude='/README*.md' \
+      --exclude='/DASH.md' \
+      --exclude='/WISHLIST.md' \
+      --exclude='/public/tools/' \
+      --exclude='/doc/' \
+      --include='/composer.json' \
+      --include='/composer.lock' \
+      --include='/config/' \
+      --include='/doc/*_*/other/' \
+      --include='/doc/*_*/system/' \
+      --include='/html/' \
+      --include='/public/' \
+      --include='/src/' \
+      --include='/vendor/' \
+      --include='/storage/' \
+      --include='*/' \
+      --include='.htaccess' \
+      --include='*.php' \
+      --include='*.sql' \
+      --include='*.css' \
+      --include='*.js' \
+      --include='*.md' \
+      --include='*.png' \
+      --include='*.jpg' \
+      --include='*.gif' \
+      --include='*.svg' \
+      --include='*.woff2' \
+      --include='*.json' \
+      --include='*.conf' \
+      --exclude='*' \
       "${SOURCE_DIR}/" "${DEPLOY_DIR}/"
 
   local system file target dir
@@ -729,6 +746,16 @@ write_runtime_env() {
   if ! grep -q '^DEBUG=' "${env_file}"; then
     echo "DEBUG=false" >> "${env_file}"
   fi
+
+echo
+echo "## Only for Development"
+echo "## Only if the variable DEVELOPMENT is true is the following self defined value read and used"
+echo "## view /src/load.php"
+echo "#DEVELOPMENT=false"
+echo "#SITETOOLS=\"/toolsdev\""
+echo "## PREVIEW = true disables Password Change"
+echo "#PREVIEW=\"false\""
+echo
 
   ok "${MSG_ENV_WRITTEN:-Environment file updated.}: ${env_file}"
 }
@@ -842,6 +869,8 @@ deploy_openvpn_scripts() {
   chown -R root:root "${OPENVPN_SCRIPTS_DIR}"
   chmod 0750 "${OPENVPN_SCRIPTS_DIR}"/*.sh
   mkdir -p /etc/openvpn/ccd
+  chown root:root /etc/openvpn/ccd
+  chmod 0755 /etc/openvpn/ccd
 
   ok "${MSG_OPENVPN_DONE:-OpenVPNserver preparation done. See next steps in INSTALL.md}"
 }
@@ -885,8 +914,8 @@ EOF
     cat > "${conf_file}" <<EOF
 Alias ${WEBSERVER_SUBDIR} ${DEPLOY_DIR}/public
 Alias ${WEBSERVER_SUBDIR}/ ${DEPLOY_DIR}/public/
-Alias /tools ${DEPLOY_DIR}/public/tools
-Alias /tools/ ${DEPLOY_DIR}/public/tools/
+Alias /${SITETOOLS_DIR} ${DEPLOY_DIR}/public/${SITETOOLS_DIR}
+Alias /${SITETOOLS_DIR}/ ${DEPLOY_DIR}/public/${SITETOOLS_DIR}/
 
 <Directory ${DEPLOY_DIR}/public>
     Options FollowSymLinks
@@ -902,7 +931,7 @@ EOF
     cat >> "${conf_file}" <<EOF
 </Directory>
 
-<Directory ${DEPLOY_DIR}/public/tools>
+<Directory ${DEPLOY_DIR}/public/${SITETOOLS_DIR}>
     Options FollowSymLinks
     AllowOverride None
     Require all granted
@@ -1005,8 +1034,8 @@ location = ${WEBSERVER_SUBDIR} {
     return 301 ${WEBSERVER_SUBDIR}/;
 }
 
-location /tools/ {
-    alias ${DEPLOY_DIR}/public/tools/;
+location /${SITETOOLS_DIR}/ {
+    alias ${DEPLOY_DIR}/public/${SITETOOLS_DIR}/;
     index index.html;
     try_files \$uri \$uri/ =404;
 }
@@ -1235,9 +1264,32 @@ finish_message() {
 
 record_installation_version() {
   initialize_migration_status \
-    "${DEPLOY_DIR}/server/installation/migrate.php" \
+    "${SOURCE_DIR}/server/installation/migrate.php" \
     "${INSTALL_VERSION}" \
     "${DEPLOY_DIR}/storage/updates/setup-status.json"
+}
+
+save_installation_config() {
+  local config_dir="/etc/ovpn"
+  local config_file="${config_dir}/ovpn.conf"
+  
+  info "Saving installation configuration to ${config_file}"
+  
+  mkdir -p "${config_dir}" || fatal "Cannot create config directory: ${config_dir}"
+  
+  cat > "${config_file}" << 'CONFIG_EOF'
+# OpenVPN-WebAdmin Installation Configuration
+# Auto-generated by setup.sh - managed system file
+
+SOURCE_DIR=""
+DEPLOY_DIR=""
+CONFIG_EOF
+  
+  sed -i "s|^SOURCE_DIR=\"\"|SOURCE_DIR=\"${SOURCE_DIR}\"|" "${config_file}"
+  sed -i "s|^DEPLOY_DIR=\"\"|DEPLOY_DIR=\"${DEPLOY_DIR}\"|" "${config_file}"
+  
+  chmod 644 "${config_file}" || warn "Could not set file permissions: ${config_file}"
+  ok "Installation configuration saved"
 }
 
 main() {
@@ -1260,6 +1312,7 @@ main() {
   finalize_permissions
   check_runtime_permissions
   record_installation_version
+  save_installation_config
   finish_message
 }
 

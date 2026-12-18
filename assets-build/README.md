@@ -11,7 +11,7 @@ The webserver only needs static files and does not need `node` or `npm`.
 
 The archive contains the `/tools` tree expected by the application, including current `/int/...` paths:
 
-- `tools/AdminLTE-3.2.0/...`
+- `tools/AdminLTE4/...`
 - `tools/bootstrap5/...`
 - `tools/bootstrap-table/...`
 - `tools/jquery/jquery-min.js`
