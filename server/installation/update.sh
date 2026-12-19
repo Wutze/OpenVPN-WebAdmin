@@ -326,18 +326,12 @@ deploy_site_update() {
     --exclude='**/Lang/***' \
     --include='src/***' \
     --include='public/***' \
+    --include='html/***' \
     --filter='P /config/***' \
     --filter='P /storage/***' \
     --filter='P /.env' \
     --filter='H *' \
     "${SOURCE_DIR}/" "${DEPLOY_DIR}/" >>"${LOG_FILE}" 2>&1
-
-  if [ -d "${SOURCE_DIR}/html/login4" ]; then
-    mkdir -p "${DEPLOY_DIR}/html/login4" || fatal "Cannot create login4 theme directory."
-    rsync -rt --ignore-existing \
-      "${SOURCE_DIR}/html/login4/" "${DEPLOY_DIR}/html/login4/" >>"${LOG_FILE}" 2>&1 ||
-      fatal "Cannot install login4 theme; see ${LOG_FILE}."
-  fi
 
   php "${SOURCE_DIR}/server/installation/migrate.php" --run "${TARGET_VERSION}" \
     "${DEPLOY_DIR}/storage/updates/setup-status.json" "${SOURCE_DIR}/server/installation/migrations" >>"${LOG_FILE}" 2>&1 ||
