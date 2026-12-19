@@ -125,9 +125,22 @@ body {
 .orbit-axis { inset: 8% 29%; transform: rotate(45deg); }
 .orbit-axis-two { transform: rotate(-45deg); }
 .orbit-node { position: absolute; width: 8px; height: 8px; border-radius: 50%; background: #a8c9ff; box-shadow: 0 0 18px 5px rgba(93, 150, 255, .6); }
-.node-one { top: 21%; left: 18%; }
-.node-two { top: 32%; right: 20%; width: 6px; height: 6px; }
-.node-three { bottom: 24%; left: 31%; width: 6px; height: 6px; }
+.node-one {
+    top: 21%;
+    left: 18%;
+    background-color: #f00;
+    box-shadow: #7d7b80 0 -1px 6px 1px, inset #600 0 -1px 8px, #f00 0 3px 11px;
+    animation: login4-blink-red 0.7s infinite;
+}
+@keyframes login4-blink-red {
+    0%, 100% { background-color: #db212b; }
+    50% {
+        background-color: #db212b;
+        box-shadow: rgba(0, 0, 0, .2) 0 -1px 6px 1px, inset #441313 0 -1px 8px, #db212b 0 1px 0;
+    }
+}
+.node-two { top: 32%; right: 16%; width: 6px; height: 6px; }
+.node-three { bottom: 46%; left: 33%; width: 6px; height: 6px; background: #ccff00;}
 .orbital-core {
     position: absolute;
     inset: 40%;
@@ -227,6 +240,7 @@ body {
 }
 
 @media (prefers-reduced-motion: reduce) {
+    .node-one { background-color: #db212b; animation: none; }
     .login-button.btn { transition: none; }
     .login-button.btn:hover { transform: none; }
 }

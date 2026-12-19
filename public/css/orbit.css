@@ -39,7 +39,11 @@ html[data-bs-theme="dark"] {
 }
 
 .theme-orbit .app-sidebar {
-  background: radial-gradient(ellipse at 30% 0, #1a2a51, transparent 48%), #0e162a !important;
+  background: 
+    radial-gradient(ellipse at 30% 0, #1a2a51ec, #0000009e 88%), 
+    url("../img/bg.png"), 
+    #0e162acb !important;
+  background-attachment: fixed;
   border-right: 1px solid #293953;
   box-shadow: 8px 0 32px rgba(2, 6, 18, .2) !important;
 }
