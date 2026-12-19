@@ -1,0 +1,232 @@
+:root {
+    color-scheme: dark;
+    font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+}
+
+* { box-sizing: border-box; }
+
+body {
+    min-width: 320px;
+    min-height: 100vh;
+    margin: 0;
+    background: #070b18;
+    color: #f5f7ff;
+}
+
+.login-shell {
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 32px;
+    background: radial-gradient(ellipse at 18% 10%, #1a2450 0, transparent 39%),
+        radial-gradient(ellipse at 86% 90%, #142241 0, transparent 38%), #070b18;
+}
+
+.login-frame {
+    width: min(100%, 1440px);
+    min-height: min(820px, calc(100vh - 64px));
+    overflow: hidden;
+    border: 1px solid rgba(180, 196, 255, .13);
+    border-radius: 24px;
+    background: #10172b;
+    box-shadow: 0 32px 100px rgba(0, 0, 0, .38);
+}
+
+.showcase {
+    position: relative;
+    min-height: 760px;
+    overflow: hidden;
+    padding: 48px 56px;
+    background: radial-gradient(ellipse at 77% 75%, rgba(52, 94, 214, .34), transparent 46%),
+        linear-gradient(145deg, #121b3b 0%, #0d1530 56%, #101b3d 100%);
+}
+
+.showcase-grid {
+    position: absolute;
+    inset: 0;
+    opacity: .3;
+    background-image: linear-gradient(rgba(132, 156, 226, .12) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(132, 156, 226, .12) 1px, transparent 1px);
+    background-size: 64px 64px;
+    mask-image: linear-gradient(135deg, transparent 12%, #000 90%);
+    pointer-events: none;
+}
+
+.brand, .showcase-content, .showcase-footer { position: relative; z-index: 1; }
+.brand { display: flex; align-items: center; gap: 12px; }
+.brand-mark {
+    display: grid;
+    width: 43px;
+    height: 43px;
+    place-items: center;
+    border: 1px solid rgba(125, 163, 255, .34);
+    border-radius: 13px;
+    background: rgba(99, 138, 255, .13);
+    color: #91b9ff;
+}
+.brand-mark svg { width: 27px; height: 27px; }
+.brand-name { color: #f8faff; font-size: .75rem; font-weight: 800; letter-spacing: .13em; }
+.brand-name span { color: #8d9bbf; font-weight: 600; }
+
+.showcase-content { max-width: 500px; margin-top: 114px; }
+.eyebrow, .form-kicker {
+    color: #87aaff;
+    font-size: .7rem;
+    font-weight: 750;
+    letter-spacing: .17em;
+    text-transform: uppercase;
+}
+.eyebrow { display: flex; align-items: center; gap: 11px; }
+.eyebrow-line { width: 27px; height: 2px; background: #76a3ff; }
+.showcase h1 {
+    max-width: 510px;
+    margin: 22px 0;
+    font-size: clamp(2.8rem, 5vw, 5rem);
+    font-weight: 750;
+    line-height: 1.06;
+    letter-spacing: -.055em;
+}
+.headline-dot { color: #80a9ff; }
+.showcase-description { max-width: 400px; margin: 0; color: #a4b2d3; font-size: 1rem; line-height: 1.8; }
+.showcase-footer {
+    position: absolute;
+    bottom: 45px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    color: #8392b9;
+    font-size: .62rem;
+    font-weight: 700;
+    letter-spacing: .12em;
+}
+.showcase-footer > span:first-child, .panel-top-dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: #74a3ff;
+    box-shadow: 0 0 14px #6b9cff;
+}
+.footer-divider { color: #455579; }
+
+.orbital-art {
+    position: absolute;
+    right: -40px;
+    bottom: -155px;
+    width: 520px;
+    height: 520px;
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(83, 135, 255, .18), transparent 65%);
+}
+.orbit, .orbit-axis { position: absolute; border: 1px solid rgba(124, 163, 255, .22); border-radius: 50%; }
+.orbit-outer { inset: 8%; }
+.orbit-middle { inset: 20%; border-color: rgba(124, 163, 255, .32); }
+.orbit-inner { inset: 33%; border-color: rgba(155, 190, 255, .38); }
+.orbit-axis { inset: 8% 29%; transform: rotate(45deg); }
+.orbit-axis-two { transform: rotate(-45deg); }
+.orbit-node { position: absolute; width: 8px; height: 8px; border-radius: 50%; background: #a8c9ff; box-shadow: 0 0 18px 5px rgba(93, 150, 255, .6); }
+.node-one { top: 21%; left: 18%; }
+.node-two { top: 32%; right: 20%; width: 6px; height: 6px; }
+.node-three { bottom: 24%; left: 31%; width: 6px; height: 6px; }
+.orbital-core {
+    position: absolute;
+    inset: 40%;
+    display: grid;
+    place-items: center;
+    border: 1px solid rgba(171, 201, 255, .4);
+    border-radius: 50%;
+    background: linear-gradient(145deg, rgba(97, 148, 255, .3), rgba(31, 55, 116, .8));
+    color: #c9dcff;
+    box-shadow: 0 0 55px rgba(93, 139, 255, .28);
+}
+.orbital-core svg { width: 55%; height: 55%; }
+
+.form-panel {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    padding: 48px clamp(36px, 5vw, 76px);
+    background: #11182a;
+}
+.panel-top { display: flex; align-items: center; justify-content: flex-end; gap: 9px; color: #7785a8; font-size: .65rem; font-weight: 700; letter-spacing: .1em; }
+.panel-top-dot { width: 6px; height: 6px; }
+.form-wrap { width: 100%; max-width: 380px; margin: 65px auto; }
+.form-icon {
+    display: grid;
+    width: 52px;
+    height: 52px;
+    margin-bottom: 30px;
+    place-items: center;
+    border: 1px solid rgba(119, 158, 255, .2);
+    border-radius: 15px;
+    background: #1b2948;
+    color: #91b5ff;
+}
+.form-icon svg { width: 25px; height: 25px; }
+.form-kicker { margin-bottom: 12px; font-size: .65rem; }
+.form-wrap h2 { margin: 0; color: #fff; font-size: clamp(2rem, 3vw, 2.6rem); font-weight: 750; letter-spacing: -.045em; }
+.form-description { margin: 12px 0 34px; color: #a4b0ca; font-size: .94rem; line-height: 1.65; }
+.form-label { margin-bottom: 9px; color: #d3dbed; font-size: .79rem; font-weight: 650; }
+.login-input.form-control {
+    min-height: 54px;
+    padding: 12px 16px;
+    border: 1px solid #34405a;
+    border-radius: 10px;
+    background: #0c1323;
+    color: #f6f8ff;
+    box-shadow: none;
+}
+.login-input.form-control:focus { border-color: #83aaff; background: #0c1323; color: #fff; box-shadow: 0 0 0 4px rgba(111, 155, 255, .16); }
+.login-button.btn {
+    display: flex;
+    min-height: 55px;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+    margin-top: 32px;
+    border: 0;
+    border-radius: 10px;
+    background: linear-gradient(110deg, #719cff, #9a8bff);
+    color: #09132e;
+    font-size: .9rem;
+    font-weight: 750;
+    text-decoration: none;
+    transition: filter .2s, transform .2s;
+}
+.login-button.btn:hover { background: linear-gradient(110deg, #719cff, #9a8bff); color: #09132e; filter: brightness(1.12); transform: translateY(-2px); }
+.login-button.btn:focus-visible { outline: 3px solid #d5e2ff; outline-offset: 3px; }
+.login-button span { font-size: 1.25rem; line-height: 1; }
+.login-alert { padding: 13px 15px; border: 1px solid #a34a62; border-radius: 10px; background: #412131; color: #ffd9e2; font-size: .875rem; }
+.form-bottom { display: flex; align-items: center; gap: 12px; margin-top: 38px; color: #96a5c7; font-size: .68rem; white-space: nowrap; }
+.bottom-line { flex: 1; height: 1px; background: #34405a; }
+.panel-footer { color: #96a5c7; font-size: .7rem; text-align: center; }
+
+@media (max-width: 991.98px) {
+    .login-shell { padding: 20px; }
+    .login-frame { max-width: 620px; min-height: 0; }
+    .showcase { min-height: 310px; padding: 32px; }
+    .showcase-content { margin-top: 48px; }
+    .showcase h1 { max-width: 400px; margin: 14px 0; font-size: clamp(2.3rem, 7vw, 3.4rem); }
+    .showcase-description { max-width: 360px; font-size: .9rem; }
+    .showcase-footer { display: none; }
+    .orbital-art { right: -180px; bottom: -240px; width: 420px; height: 420px; opacity: .65; }
+    .form-panel { padding: 36px; }
+    .panel-top { display: none; }
+    .form-wrap { margin: 10px auto 35px; }
+}
+
+@media (max-width: 480px) {
+    .login-shell { padding: 0; align-items: stretch; }
+    .login-frame { border: 0; border-radius: 0; }
+    .showcase { min-height: 260px; padding: 26px; }
+    .showcase-content { margin-top: 38px; }
+    .showcase h1 { font-size: 2.25rem; }
+    .showcase-description { max-width: 290px; }
+    .form-panel { padding: 32px 26px; }
+    .form-icon { margin-bottom: 22px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .login-button.btn { transition: none; }
+    .login-button.btn:hover { transform: none; }
+}

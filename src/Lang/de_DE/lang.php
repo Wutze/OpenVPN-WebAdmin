@@ -36,6 +36,13 @@ $message = [
     '_LOGIN_EMPTY' => 'Bitte Benutzername und Passwort eingeben.',
     '_LOGIN_INVALID' => 'Login fehlgeschlagen. Benutzername oder Passwort falsch.',
     '_LOGIN_ERROR' => 'Ein Fehler ist aufgetreten.',
+    '_LOGIN4_EYEBROW' => 'Dein Netzwerk. Deine Kontrolle.',
+    '_LOGIN4_HEADLINE' => 'Alles verbunden',
+    '_LOGIN4_DESCRIPTION' => 'Dein zentraler Zugang zur Verwaltung deiner OpenVPN-Umgebung.',
+    '_LOGIN4_KICKER' => 'Dein Zugang',
+    '_LOGIN4_FORM_DESCRIPTION' => 'Melde dich mit deinen Zugangsdaten an, um fortzufahren.',
+    '_LOGIN4_FOOTER' => 'Netzwerkverwaltung',
+    '_LOGIN4_PANEL_FOOTER' => 'OpenVPN-Verwaltung an einem Ort',
     '_LOGOUT_LABEL' => 'Logout',
     '_LOGOUT_PROGRESS' => 'Logout...',
 
