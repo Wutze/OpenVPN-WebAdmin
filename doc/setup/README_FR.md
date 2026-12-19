@@ -26,6 +26,8 @@ Le programme d'installation est disponible en allemand, en anglais et en frança
 
 Tu peux choisir parmi plusieurs options, qui devraient être suffisamment explicites.
 
+Active le thème sombre facultatif avec `'layout_theme' => 'orbit'` dans `config/config.php`. Sans ce réglage, ou avec `classic`, le thème actuel reste inchangé. Le thème de connexion est choisi séparément avec `loginpath`.
+
 Lors de l'installation, tu peux activer ou désactiver la vérification automatique des versions. Si elle est activée, l'enregistrement TXT de l'hôte configuré (par défaut : `ovpn.361-grad.eu`) est vérifié. Une notification n'apparaît que si l'enregistrement contient une version valide plus récente au format `X.Y.Z`. Le résultat, y compris les erreurs DNS, est mis en cache dans `storage/cache/` pendant 12 heures ; aucun téléchargement ni aucune mise à jour automatique n'est effectué. L'option et l'hôte DNS peuvent être modifiés dans `config/config.php` au moyen de `update_check` et `update_check_dns_host`.
 
 La version installée est déterminée à partir de la clé de version la plus élevée dans `storage/updates/setup-status.json`. Si le fichier est absent ou invalide, aucune notification de mise à jour n'est affichée.

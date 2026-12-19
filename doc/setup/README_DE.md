@@ -26,6 +26,8 @@ Das Setup ist mehrsprachig in Deutsch, Englisch und Französisch aufgebaut. Folg
 
 Du kannst zwischen verschiedenen Optionen wählen, die hoffentlich selbsterklärend sind.
 
+Das optionale dunkle Systemlayout wird in `config/config.php` mit `'layout_theme' => 'orbit'` aktiviert. Ohne diese Einstellung bzw. mit `classic` bleibt das bisherige Layout erhalten. Das Login-Design wird weiterhin separat über `loginpath` gewählt.
+
 Beim Setup kannst du die automatische Versionsprüfung aktivieren oder deaktivieren. Ist sie aktiviert, wird der TXT-Record des konfigurierten Hosts (Standard: `ovpn.361-grad.eu`) geprüft. Ein Hinweis erscheint nur, wenn der Record eine neuere gültige Version im Format `X.Y.Z` enthält. Das Ergebnis wird einschließlich DNS-Fehlern 12 Stunden in `storage/cache/` zwischengespeichert; es gibt keine Downloads oder automatischen Updates. Die Option und der DNS-Host können in `config/config.php` über `update_check` und `update_check_dns_host` angepasst werden.
 
 Die installierte Version wird anhand des höchsten Versionsschlüssels in `storage/updates/setup-status.json` bestimmt. Fehlt die Datei oder ist sie ungültig, wird kein Update-Hinweis angezeigt.

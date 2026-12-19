@@ -1,0 +1,384 @@
+html[data-bs-theme="dark"] {
+  color-scheme: dark;
+  --bs-body-bg: #0c1222;
+  --bs-body-color: #e8edfb;
+  --bs-secondary-color: #a9b5cf;
+  --bs-border-color: #303e5a;
+  --bs-link-color: #a4c0ff;
+  --bs-link-hover-color: #c9d9ff;
+  --bs-primary-rgb: 126, 158, 255;
+  --bs-tertiary-bg: #111a2e;
+}
+
+.theme-orbit {
+  --orbit-bg: #0b1120;
+  --orbit-surface: #151f34;
+  --orbit-surface-deep: #10192b;
+  --orbit-border: #2b3a56;
+  --orbit-text: #e8edfb;
+  --orbit-muted: #a9b5cf;
+  --orbit-accent: #99b8ff;
+  --ovpn-bg: var(--orbit-bg);
+  --ovpn-surface: var(--orbit-surface);
+  --ovpn-surface-soft: #1c2943;
+  --ovpn-text: var(--orbit-text);
+  --ovpn-muted: var(--orbit-muted);
+  --ovpn-primary: #91b1ff;
+  --ovpn-primary-strong: #a9bfff;
+  --ovpn-border: var(--orbit-border);
+  color: var(--orbit-text);
+  font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+}
+
+.theme-orbit.bg-body-tertiary {
+  background: var(--orbit-bg) !important;
+}
+
+.theme-orbit .app-wrapper {
+  background: var(--orbit-bg);
+}
+
+.theme-orbit .app-sidebar {
+  background: radial-gradient(ellipse at 30% 0, #1a2a51, transparent 48%), #0e162a !important;
+  border-right: 1px solid #293953;
+  box-shadow: 8px 0 32px rgba(2, 6, 18, .2) !important;
+}
+
+.theme-orbit .brand-link {
+  display: flex;
+  min-height: 76px;
+  align-items: center;
+  gap: 12px;
+  padding: 17px 20px;
+  border-bottom: 1px solid #293953;
+  color: #f5f7ff;
+}
+
+.theme-orbit .brand-link::before {
+  content: "";
+  flex: 0 0 34px;
+  height: 34px;
+  border: 1px solid #6f9be8;
+  border-radius: 11px;
+  background: radial-gradient(circle, #b2ccff 0 12%, transparent 14%),
+    radial-gradient(circle, transparent 0 34%, #87aaff 36% 39%, transparent 41%), #21355d;
+  box-shadow: 0 0 24px rgba(102, 150, 255, .16);
+}
+
+.theme-orbit .sidebar-brand {
+  overflow: hidden;
+  font-size: .79rem;
+  font-weight: 750;
+  letter-spacing: .045em;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.theme-orbit .app-sidebar .sidebar {
+  padding: 18px 12px;
+}
+
+.theme-orbit .sidebar-dark-primary .nav-link {
+  display: flex;
+  align-items: center;
+  min-height: 44px;
+  gap: 10px;
+  margin-bottom: 4px;
+  padding: 10px 12px;
+  border: 1px solid transparent;
+  border-radius: 10px;
+  background: transparent !important;
+  color: #b7c4dd !important;
+  font-size: .88rem;
+  font-weight: 550;
+}
+
+.theme-orbit .sidebar-dark-primary .nav-link:hover,
+.theme-orbit .sidebar-dark-primary .nav-link:focus-visible {
+  background: #1b2944 !important;
+  color: #fff !important;
+}
+
+.theme-orbit .sidebar-dark-primary .nav-link.active {
+  border-color: #435c91;
+  background: linear-gradient(110deg, #293d68, #202f50) !important;
+  color: #f5f8ff !important;
+  box-shadow: inset 3px 0 #91b4ff;
+}
+
+.theme-orbit .sidebar-dark-primary .nav-link .nav-icon {
+  color: #9cbaff;
+  font-size: 1.05rem;
+}
+
+.theme-orbit .sidebar-menu .nav-header {
+  padding: 22px 12px 10px;
+  color: #8d9fbd;
+  font-size: .67rem;
+  font-weight: 750;
+  letter-spacing: .13em;
+  text-transform: uppercase;
+}
+
+.theme-orbit .sidebar-dark-primary .donate-link {
+  background: transparent !important;
+  color: #b7c4dd !important;
+}
+
+.theme-orbit .app-header,
+.theme-orbit .app-footer {
+  border-color: #28364f;
+  background: #10192b;
+  color: #d7e1f4 !important;
+}
+
+.theme-orbit .app-header {
+  min-height: 76px;
+  padding: 12px clamp(16px, 2.5vw, 32px);
+}
+
+.theme-orbit .app-header.bg-body {
+  background: #10192b !important;
+}
+
+.theme-orbit .app-header .container-fluid {
+  gap: 8px;
+  padding: 0;
+}
+
+.theme-orbit .app-header .navbar-nav {
+  align-items: center;
+  gap: 8px;
+}
+
+.theme-orbit .app-header .btn-primary {
+  border: 1px solid #34445f;
+  background: #1a263d;
+  color: #dce7fb;
+  box-shadow: none;
+}
+
+.theme-orbit .app-header .btn-primary:hover,
+.theme-orbit .app-header .btn-primary:focus-visible {
+  border-color: #789de8;
+  background: #253755;
+  color: #fff;
+}
+
+.theme-orbit .content-wrapper {
+  min-width: 0;
+  background: radial-gradient(ellipse at 100% 0, rgba(47, 76, 144, .17), transparent 38%),
+    linear-gradient(155deg, #0d1526, #0b1120);
+}
+
+.theme-orbit .app-main > .content {
+  padding: clamp(20px, 3vw, 42px) !important;
+}
+
+.theme-orbit .app-main h1 {
+  margin-bottom: 12px;
+  color: #f5f7ff;
+  font-size: clamp(1.7rem, 3vw, 2.35rem);
+  font-weight: 750;
+  letter-spacing: -.04em;
+}
+
+.theme-orbit .text-muted,
+.theme-orbit .form-text,
+.theme-orbit .small.text-muted,
+.theme-orbit small.text-muted {
+  color: var(--orbit-muted) !important;
+}
+
+.theme-orbit .error,
+.theme-orbit .error.text-muted {
+  color: #ff9aab !important;
+}
+
+.theme-orbit .card,
+.theme-orbit .dashboard-card,
+.theme-orbit .account-card,
+.theme-orbit .modal-content {
+  border: 1px solid var(--orbit-border);
+  border-radius: 16px;
+  background: linear-gradient(145deg, #17223a, #131d30);
+  color: var(--orbit-text);
+  box-shadow: 0 14px 36px rgba(2, 6, 18, .16);
+}
+
+.theme-orbit .card-header,
+.theme-orbit .modal-header,
+.theme-orbit .modal-footer {
+  border-color: var(--orbit-border);
+  background: rgba(26, 40, 65, .65);
+  color: #e6edff;
+}
+
+.theme-orbit .card-header {
+  padding: 15px 20px;
+  font-weight: 650;
+}
+
+.theme-orbit .card-body {
+  padding: 20px;
+}
+
+.theme-orbit .card-body > .card-header {
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: #f5f7ff;
+}
+
+.theme-orbit .card-text {
+  color: var(--orbit-muted);
+  line-height: 1.6;
+}
+
+.theme-orbit #dashboardAdminStats + hr + .row > div {
+  margin-bottom: 24px;
+}
+
+.theme-orbit #dashboardAdminStats + hr + .row .card {
+  height: 100%;
+}
+
+.theme-orbit #dashboardAdminStats + hr + .row .card-body {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+}
+
+.theme-orbit #dashboardAdminStats + hr + .row .card-text {
+  flex: 1;
+}
+
+.theme-orbit .small-box {
+  min-height: 150px;
+  overflow: hidden;
+  border: 1px solid #3c537e;
+  border-radius: 16px;
+  background: linear-gradient(135deg, #273d6a, #1a2949) !important;
+  color: #f5f8ff !important;
+  box-shadow: 0 14px 36px rgba(2, 6, 18, .16);
+}
+
+.theme-orbit .small-box.bg-warning { background: linear-gradient(135deg, #58482e, #2d2b37) !important; border-color: #806b48; }
+.theme-orbit .small-box.bg-success { background: linear-gradient(135deg, #245448, #1a3438) !important; border-color: #407668; }
+.theme-orbit .small-box.bg-light { background: linear-gradient(135deg, #45416d, #292b49) !important; border-color: #5c5b88; }
+.theme-orbit .small-box .inner { position: relative; z-index: 1; padding: 21px; }
+.theme-orbit .small-box h3 { font-weight: 750; letter-spacing: -.04em; }
+.theme-orbit .small-box p { color: #d3def3; }
+.theme-orbit .small-box-icon { color: rgba(205, 222, 255, .22); }
+
+.theme-orbit .btn {
+  border-radius: 9px;
+  font-weight: 600;
+}
+
+.theme-orbit .btn-primary {
+  border-color: #91adff;
+  background: linear-gradient(110deg, #83aaff, #a397ff);
+  color: #0d1731;
+}
+
+.theme-orbit .btn-primary:hover,
+.theme-orbit .btn-primary:focus-visible {
+  border-color: #c4d2ff;
+  background: linear-gradient(110deg, #a2bfff, #b6adff);
+  color: #0d1731;
+}
+
+.theme-orbit .btn-outline-primary {
+  border-color: #789de8;
+  color: #c3d5ff;
+}
+
+.theme-orbit .btn-outline-primary:hover {
+  border-color: #a4bfff;
+  background: #5679c0;
+  color: #fff;
+}
+
+.theme-orbit :focus-visible {
+  outline: 2px solid #a9c5ff;
+  outline-offset: 3px;
+}
+
+.theme-orbit .form-control,
+.theme-orbit .form-select {
+  border: 1px solid #40516f;
+  border-radius: 9px;
+  background-color: #0e1728;
+  color: #edf2ff;
+  box-shadow: none;
+}
+
+.theme-orbit .form-control::placeholder { color: #9caac3; opacity: 1; }
+.theme-orbit .form-control:focus,
+.theme-orbit .form-select:focus {
+  border-color: #8fb1ff;
+  background-color: #111d31;
+  color: #fff;
+  box-shadow: 0 0 0 .2rem rgba(120, 159, 255, .18);
+}
+.theme-orbit .form-control:disabled,
+.theme-orbit .form-control[readonly] { background-color: #19253a; color: #c1cce0; }
+.theme-orbit .form-label { color: #d8e2f5; font-weight: 600; }
+
+.theme-orbit .table {
+  --bs-table-bg: transparent;
+  --bs-table-color: #dce6f7;
+  --bs-table-border-color: #34425c;
+  --bs-table-striped-bg: rgba(155, 181, 232, .05);
+  --bs-table-striped-color: #e0e9fa;
+  --bs-table-hover-bg: rgba(155, 181, 232, .1);
+  --bs-table-hover-color: #fff;
+}
+
+.theme-orbit .table thead th,
+.theme-orbit .thead-dark th {
+  padding-top: 13px;
+  padding-bottom: 13px;
+  border-color: #354765 !important;
+  background: #1d2b45;
+  color: #d7e5ff;
+}
+
+.theme-orbit .table > :not(caption) > * > * { vertical-align: middle; }
+.theme-orbit .fixed-table-container,
+.theme-orbit .fixed-table-toolbar,
+.theme-orbit .fixed-table-pagination { color: var(--orbit-text); }
+.theme-orbit .page-link { border-color: #3a4b69; background: #17243b; color: #c5d8ff; }
+.theme-orbit .page-link:hover { background: #293d60; color: #fff; }
+.theme-orbit .page-item.active .page-link { border-color: #91adff; background: #718fd2; color: #0a142a; }
+.theme-orbit .dropdown-menu { border: 1px solid #40516e; background: #19263d; box-shadow: 0 16px 40px rgba(0, 0, 0, .35); }
+.theme-orbit .dropdown-item { color: #e2eafa; }
+.theme-orbit .dropdown-item:hover,
+.theme-orbit .dropdown-item:focus { background: #2b4061; color: #fff; }
+.theme-orbit .dropdown-item.active { background: #627fbe; color: #fff; }
+.theme-orbit .nav-tabs { border-color: #3b4b68; }
+.theme-orbit .nav-tabs .nav-link { color: #b7c8e8; }
+.theme-orbit .nav-tabs .nav-link.active { border-color: #3b4b68 #3b4b68 #17223a; background: #17223a; color: #fff; }
+.theme-orbit .accordion { --bs-accordion-bg: #17223a; --bs-accordion-color: #e8edfb; --bs-accordion-border-color: #34445f; --bs-accordion-btn-color: #e8edfb; --bs-accordion-active-color: #e8edfb; --bs-accordion-active-bg: #283b5d; }
+.theme-orbit .help-doc-content pre.help-doc-code { border-color: #34445f; background: #0d1729; color: #e2eafa; }
+.theme-orbit .app-footer { padding: 15px !important; color: #afbdd5 !important; }
+.theme-orbit .app-footer .version { color: #b4c9f8; font-size: .72rem; }
+.theme-orbit hr { border-color: #3a4a67; opacity: .8; }
+
+@media (max-width: 575.98px) {
+  .theme-orbit .app-header { min-height: 64px; padding: 10px 12px; }
+  .theme-orbit .app-header .navbar-nav { gap: 4px; }
+  .theme-orbit .app-header .btn { padding: .45rem .55rem; font-size: .8rem; }
+  .theme-orbit .app-main > .content { padding: 20px 14px !important; }
+  .theme-orbit .card-body { padding: 16px; }
+  .theme-orbit .small-box .inner { padding: 15px; }
+  .theme-orbit .small-box { min-height: 140px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .theme-orbit *, .theme-orbit *::before, .theme-orbit *::after {
+    scroll-behavior: auto !important;
+    transition-duration: .01ms !important;
+  }
+}

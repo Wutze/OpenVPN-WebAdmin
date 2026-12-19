@@ -26,6 +26,8 @@ The setup is available in German, English and French. Follow the questions and i
 
 You can choose between several options, which should hopefully be self-explanatory.
 
+Enable the optional dark system layout with `'layout_theme' => 'orbit'` in `config/config.php`. Without this setting, or with `classic`, the existing layout remains unchanged. The login theme is selected separately using `loginpath`.
+
 During setup, you can enable or disable the automatic version check. If enabled, the TXT record of the configured host (default: `ovpn.361-grad.eu`) is checked. A notification appears only if the record contains a newer valid version in `X.Y.Z` format. The result, including DNS errors, is cached in `storage/cache/` for 12 hours; there are no downloads or automatic updates. The option and DNS host can be changed in `config/config.php` using `update_check` and `update_check_dns_host`.
 
 The installed version is determined from the highest version key in `storage/updates/setup-status.json`. If the file is missing or invalid, no update notification is displayed.
