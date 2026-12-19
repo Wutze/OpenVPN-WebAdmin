@@ -1,6 +1,267 @@
 # Funktionsreferenz
 
-Automatisch generiert am: 2026-12-08 07:10:50
+Automatisch generiert am: 2026-12-19 12:11:53
+
+## `./intern/dashboard_stats.php`
+
+### `public __construct($row)`
+
+- Datei: `./intern/dashboard_stats.php`
+- Zeile: 20
+- Rueckgabe: `mixed|null`
+
+```
+/**
+ * Kurzbeschreibung Funktion __construct
+ *
+ * @param mixed $row
+ * @return mixed|null
+ */
+```
+
+### `public fetch($mode, $cursorOrientation, $cursorOffset)`
+
+- Datei: `./intern/dashboard_stats.php`
+- Zeile: 32
+- Rueckgabe: `mixed`
+
+```
+/**
+ * Kurzbeschreibung Funktion fetch
+ *
+ * @param mixed $mode
+ * @param mixed $cursorOrientation
+ * @param mixed $cursorOffset
+ * @return mixed
+ */
+```
+
+### `public __construct($row)`
+
+- Datei: `./intern/dashboard_stats.php`
+- Zeile: 48
+- Rueckgabe: `mixed|null`
+
+```
+/**
+ * Kurzbeschreibung Funktion __construct
+ *
+ * @param mixed $row
+ * @return mixed|null
+ */
+```
+
+### `public query($query, $fetchMode, $fetchModeArgs)`
+
+- Datei: `./intern/dashboard_stats.php`
+- Zeile: 60
+- Rueckgabe: `PDOStatement|false`
+
+```
+/**
+ * Kurzbeschreibung Funktion query
+ *
+ * @param mixed $query
+ * @param mixed $fetchMode
+ * @param mixed $fetchModeArgs
+ * @return PDOStatement|false
+ */
+```
+
+### `assertStats($expected, $actual)`
+
+- Datei: `./intern/dashboard_stats.php`
+- Zeile: 74
+- Rueckgabe: `void`
+
+```
+/**
+ * Kurzbeschreibung Funktion assertStats
+ *
+ * @param mixed $expected
+ * @param mixed $actual
+ * @return void
+ */
+```
+
+<hr style="border:0; height:5px; background:#1e90ff;">
+
+## `./intern/login4.php`
+
+### `renderTheme($language, $error, $errorPage)`
+
+- Datei: `./intern/login4.php`
+- Zeile: 20
+- Rueckgabe: `string`
+
+```
+/**
+ * Kurzbeschreibung Funktion renderTheme
+ *
+ * @param mixed $language
+ * @param mixed $error
+ * @param mixed $errorPage
+ * @return string
+ */
+```
+
+### `expectContains($html, $expected)`
+
+- Datei: `./intern/login4.php`
+- Zeile: 37
+- Rueckgabe: `void`
+
+```
+/**
+ * Kurzbeschreibung Funktion expectContains
+ *
+ * @param mixed $html
+ * @param mixed $expected
+ * @return void
+ */
+```
+
+<hr style="border:0; height:5px; background:#1e90ff;">
+
+## `./intern/login_logging.php`
+
+### `public static getInstance()`
+
+- Datei: `./intern/login_logging.php`
+- Zeile: 37
+- Rueckgabe: `self`
+
+```
+/**
+ * Kurzbeschreibung Funktion getInstance
+ *
+ * @return self
+ */
+```
+
+### `public getConnection()`
+
+- Datei: `./intern/login_logging.php`
+- Zeile: 47
+- Rueckgabe: `FakeConnection`
+
+```
+/**
+ * Kurzbeschreibung Funktion getConnection
+ *
+ * @return FakeConnection
+ */
+```
+
+### `public prepare($sql)`
+
+- Datei: `./intern/login_logging.php`
+- Zeile: 61
+- Rueckgabe: `FakeStatement`
+
+```
+/**
+ * Kurzbeschreibung Funktion prepare
+ *
+ * @param mixed $sql
+ * @return FakeStatement
+ */
+```
+
+### `public execute($params)`
+
+- Datei: `./intern/login_logging.php`
+- Zeile: 81
+- Rueckgabe: `bool`
+
+```
+/**
+ * Kurzbeschreibung Funktion execute
+ *
+ * @param mixed $params
+ * @return bool
+ */
+```
+
+### `public fetch()`
+
+- Datei: `./intern/login_logging.php`
+- Zeile: 91
+- Rueckgabe: `array|false`
+
+```
+/**
+ * Kurzbeschreibung Funktion fetch
+ *
+ * @return array|false
+ */
+```
+
+### `public static verifyCsrfToken($token)`
+
+- Datei: `./intern/login_logging.php`
+- Zeile: 114
+- Rueckgabe: `bool`
+
+```
+/**
+ * Kurzbeschreibung Funktion verifyCsrfToken
+ *
+ * @param mixed $token
+ * @return bool
+ */
+```
+
+### `public static regenerateId()`
+
+- Datei: `./intern/login_logging.php`
+- Zeile: 124
+- Rueckgabe: `void`
+
+```
+/**
+ * Kurzbeschreibung Funktion regenerateId
+ *
+ * @return void
+ */
+```
+
+### `public static setVar($key, $value)`
+
+- Datei: `./intern/login_logging.php`
+- Zeile: 135
+- Rueckgabe: `void`
+
+```
+/**
+ * Kurzbeschreibung Funktion setVar
+ *
+ * @param mixed $key
+ * @param mixed $value
+ * @return void
+ */
+```
+
+<hr style="border:0; height:5px; background:#1e90ff;">
+
+## `./intern/orbit_theme.php`
+
+### `renderHead($config)`
+
+- Datei: `./intern/orbit_theme.php`
+- Zeile: 16
+- Rueckgabe: `string`
+
+```
+/**
+ * Kurzbeschreibung Funktion renderHead
+ *
+ * @param mixed $config
+ * @return string
+ */
+```
+
+<hr style="border:0; height:5px; background:#1e90ff;">
 
 ## `./server/installation/helpers/MigrationRunner.php`
 
@@ -566,7 +827,7 @@ Automatisch generiert am: 2026-12-08 07:10:50
 ### `private handlePost($select)`
 
 - Datei: `./src/Core/DataController.php`
-- Zeile: 107
+- Zeile: 113
 - Rueckgabe: `void`
 
 ```
@@ -581,7 +842,7 @@ Automatisch generiert am: 2026-12-08 07:10:50
 ### `private getUsers()`
 
 - Datei: `./src/Core/DataController.php`
-- Zeile: 135
+- Zeile: 141
 - Rueckgabe: `array`
 
 ```
@@ -595,7 +856,7 @@ Automatisch generiert am: 2026-12-08 07:10:50
 ### `private getLogs()`
 
 - Datei: `./src/Core/DataController.php`
-- Zeile: 160
+- Zeile: 166
 - Rueckgabe: `array`
 
 ```
@@ -609,7 +870,7 @@ Automatisch generiert am: 2026-12-08 07:10:50
 ### `private getDashboardStats()`
 
 - Datei: `./src/Core/DataController.php`
-- Zeile: 178
+- Zeile: 184
 - Rueckgabe: `array`
 
 ```
@@ -623,7 +884,7 @@ Automatisch generiert am: 2026-12-08 07:10:50
 ### `private handleUserAction()`
 
 - Datei: `./src/Core/DataController.php`
-- Zeile: 212
+- Zeile: 218
 - Rueckgabe: `void`
 
 ```
@@ -637,7 +898,7 @@ Automatisch generiert am: 2026-12-08 07:10:50
 ### `private handleAccountAction()`
 
 - Datei: `./src/Core/DataController.php`
-- Zeile: 346
+- Zeile: 356
 - Rueckgabe: `void`
 
 ```
@@ -651,7 +912,7 @@ Automatisch generiert am: 2026-12-08 07:10:50
 ### `private handleConfigGet()`
 
 - Datei: `./src/Core/DataController.php`
-- Zeile: 388
+- Zeile: 398
 - Rueckgabe: `void`
 
 ```
@@ -665,7 +926,7 @@ Automatisch generiert am: 2026-12-08 07:10:50
 ### `private handleConfigPost()`
 
 - Datei: `./src/Core/DataController.php`
-- Zeile: 436
+- Zeile: 446
 - Rueckgabe: `void`
 
 ```
@@ -679,7 +940,7 @@ Automatisch generiert am: 2026-12-08 07:10:50
 ### `private handleSettingsGet()`
 
 - Datei: `./src/Core/DataController.php`
-- Zeile: 485
+- Zeile: 495
 - Rueckgabe: `void`
 
 ```
@@ -693,7 +954,7 @@ Automatisch generiert am: 2026-12-08 07:10:50
 ### `private handleSettingsPost()`
 
 - Datei: `./src/Core/DataController.php`
-- Zeile: 528
+- Zeile: 538
 - Rueckgabe: `void`
 
 ```
@@ -707,7 +968,7 @@ Automatisch generiert am: 2026-12-08 07:10:50
 ### `private requireAdminJson()`
 
 - Datei: `./src/Core/DataController.php`
-- Zeile: 570
+- Zeile: 580
 - Rueckgabe: `void`
 
 ```
@@ -721,7 +982,7 @@ Automatisch generiert am: 2026-12-08 07:10:50
 ### `private msg($key)`
 
 - Datei: `./src/Core/DataController.php`
-- Zeile: 583
+- Zeile: 593
 - Rueckgabe: `string`
 
 ```
@@ -736,7 +997,7 @@ Automatisch generiert am: 2026-12-08 07:10:50
 ### `private msgf($key, $arg)`
 
 - Datei: `./src/Core/DataController.php`
-- Zeile: 595
+- Zeile: 605
 - Rueckgabe: `string`
 
 ```
@@ -752,7 +1013,7 @@ Automatisch generiert am: 2026-12-08 07:10:50
 ### `private assertValidUsername($username)`
 
 - Datei: `./src/Core/DataController.php`
-- Zeile: 607
+- Zeile: 617
 - Rueckgabe: `void`
 
 ```
@@ -768,7 +1029,7 @@ Automatisch generiert am: 2026-12-08 07:10:50
 ### `private isValidIpv4($value)`
 
 - Datei: `./src/Core/DataController.php`
-- Zeile: 620
+- Zeile: 630
 - Rueckgabe: `bool`
 
 ```
@@ -783,7 +1044,7 @@ Automatisch generiert am: 2026-12-08 07:10:50
 ### `private getLoginDiagnostics()`
 
 - Datei: `./src/Core/DataController.php`
-- Zeile: 630
+- Zeile: 640
 - Rueckgabe: `array`
 
 ```
@@ -797,7 +1058,7 @@ Automatisch generiert am: 2026-12-08 07:10:50
 ### `private json($data, $status)`
 
 - Datei: `./src/Core/DataController.php`
-- Zeile: 737
+- Zeile: 747
 - Rueckgabe: `void`
 
 ```
@@ -813,7 +1074,7 @@ Automatisch generiert am: 2026-12-08 07:10:50
 ### `private internalError($context, $e)`
 
 - Datei: `./src/Core/DataController.php`
-- Zeile: 752
+- Zeile: 762
 - Rueckgabe: `void`
 
 ```
@@ -1214,7 +1475,7 @@ Automatisch generiert am: 2026-12-08 07:10:50
 ### `private showAccount()`
 
 - Datei: `./src/Core/GoRequest.php`
-- Zeile: 283
+- Zeile: 289
 - Rueckgabe: `void`
 
 ```
@@ -1228,7 +1489,7 @@ Automatisch generiert am: 2026-12-08 07:10:50
 ### `private showLive()`
 
 - Datei: `./src/Core/GoRequest.php`
-- Zeile: 294
+- Zeile: 300
 - Rueckgabe: `void`
 
 ```
@@ -1242,7 +1503,7 @@ Automatisch generiert am: 2026-12-08 07:10:50
 ### `private logout()`
 
 - Datei: `./src/Core/GoRequest.php`
-- Zeile: 305
+- Zeile: 311
 - Rueckgabe: `void`
 
 ```
@@ -1256,7 +1517,7 @@ Automatisch generiert am: 2026-12-08 07:10:50
 ### `private ensureAdminOrForbidden()`
 
 - Datei: `./src/Core/GoRequest.php`
-- Zeile: 332
+- Zeile: 338
 - Rueckgabe: `void`
 
 ```
@@ -1270,7 +1531,7 @@ Automatisch generiert am: 2026-12-08 07:10:50
 ### `private downloadProfile()`
 
 - Datei: `./src/Core/GoRequest.php`
-- Zeile: 346
+- Zeile: 352
 - Rueckgabe: `void`
 
 ```
@@ -1284,7 +1545,7 @@ Automatisch generiert am: 2026-12-08 07:10:50
 ### `private logProfileDownloadFailure($event, $context)`
 
 - Datei: `./src/Core/GoRequest.php`
-- Zeile: 422
+- Zeile: 428
 - Rueckgabe: `void`
 
 ```
@@ -1298,7 +1559,7 @@ Automatisch generiert am: 2026-12-08 07:10:50
 ### `private denyDownload($status)`
 
 - Datei: `./src/Core/GoRequest.php`
-- Zeile: 434
+- Zeile: 440
 - Rueckgabe: `never`
 
 ```
@@ -1313,7 +1574,7 @@ Automatisch generiert am: 2026-12-08 07:10:50
 ### `private showError()`
 
 - Datei: `./src/Core/GoRequest.php`
-- Zeile: 453
+- Zeile: 459
 - Rueckgabe: `void`
 
 ```
@@ -1327,7 +1588,7 @@ Automatisch generiert am: 2026-12-08 07:10:50
 ### `private setLanguage()`
 
 - Datei: `./src/Core/GoRequest.php`
-- Zeile: 469
+- Zeile: 475
 - Rueckgabe: `void`
 
 ```
@@ -1341,7 +1602,7 @@ Automatisch generiert am: 2026-12-08 07:10:50
 ### `private showHelpDoc()`
 
 - Datei: `./src/Core/GoRequest.php`
-- Zeile: 491
+- Zeile: 497
 - Rueckgabe: `void`
 
 ```
@@ -1351,7 +1612,7 @@ Automatisch generiert am: 2026-12-08 07:10:50
 ### `private isSafeRedirectTarget($target)`
 
 - Datei: `./src/Core/GoRequest.php`
-- Zeile: 526
+- Zeile: 532
 - Rueckgabe: `bool`
 
 ```
@@ -1366,7 +1627,7 @@ Automatisch generiert am: 2026-12-08 07:10:50
 ### `private enforceAccessPolicy()`
 
 - Datei: `./src/Core/GoRequest.php`
-- Zeile: 571
+- Zeile: 577
 - Rueckgabe: `void`
 
 ```
@@ -1401,7 +1662,7 @@ Automatisch generiert am: 2026-12-08 07:10:50
 ### `private serveLoginAsset()`
 
 - Datei: `./src/Core/GoRequest.php`
-- Zeile: 609
+- Zeile: 615
 - Rueckgabe: `void`
 
 ```
@@ -1415,7 +1676,7 @@ Automatisch generiert am: 2026-12-08 07:10:50
 ### `private enforceDataAccessPolicy($method)`
 
 - Datei: `./src/Core/GoRequest.php`
-- Zeile: 669
+- Zeile: 675
 - Rueckgabe: `void`
 
 ```
@@ -1430,7 +1691,7 @@ Automatisch generiert am: 2026-12-08 07:10:50
 ### `private verifyStateChangingRequest()`
 
 - Datei: `./src/Core/GoRequest.php`
-- Zeile: 687
+- Zeile: 693
 - Rueckgabe: `void`
 
 ```
@@ -1444,7 +1705,7 @@ Automatisch generiert am: 2026-12-08 07:10:50
 ### `private isSameOriginRequest()`
 
 - Datei: `./src/Core/GoRequest.php`
-- Zeile: 704
+- Zeile: 710
 - Rueckgabe: `bool`
 
 ```
@@ -1458,7 +1719,7 @@ Automatisch generiert am: 2026-12-08 07:10:50
 ### `private denyRequest($status, $message)`
 
 - Datei: `./src/Core/GoRequest.php`
-- Zeile: 733
+- Zeile: 739
 - Rueckgabe: `void`
 
 ```
@@ -1474,7 +1735,7 @@ Automatisch generiert am: 2026-12-08 07:10:50
 ### `private getRequestCsrfToken()`
 
 - Datei: `./src/Core/GoRequest.php`
-- Zeile: 753
+- Zeile: 759
 - Rueckgabe: `string`
 
 ```
@@ -1488,7 +1749,7 @@ Automatisch generiert am: 2026-12-08 07:10:50
 ### `private canUseDebugModal()`
 
 - Datei: `./src/Core/GoRequest.php`
-- Zeile: 776
+- Zeile: 782
 - Rueckgabe: `bool`
 
 ```
@@ -1500,7 +1761,7 @@ Automatisch generiert am: 2026-12-08 07:10:50
 ### `private readDotEnvValue($key)`
 
 - Datei: `./src/Core/GoRequest.php`
-- Zeile: 796
+- Zeile: 802
 - Rueckgabe: `string`
 
 ```
@@ -1512,7 +1773,7 @@ Automatisch generiert am: 2026-12-08 07:10:50
 ### `private buildDebugModalData()`
 
 - Datei: `./src/Core/GoRequest.php`
-- Zeile: 835
+- Zeile: 841
 - Rueckgabe: `array`
 
 ```
@@ -1526,7 +1787,7 @@ Automatisch generiert am: 2026-12-08 07:10:50
 ### `private readDebugFile($path)`
 
 - Datei: `./src/Core/GoRequest.php`
-- Zeile: 857
+- Zeile: 863
 - Rueckgabe: `string`
 
 ```
@@ -1538,7 +1799,7 @@ Automatisch generiert am: 2026-12-08 07:10:50
 ### `private buildInternalUrl($url)`
 
 - Datei: `./src/Core/GoRequest.php`
-- Zeile: 883
+- Zeile: 889
 - Rueckgabe: `string`
 
 ```
@@ -1553,7 +1814,7 @@ Automatisch generiert am: 2026-12-08 07:10:50
 ### `private getGoRequestDebugVars()`
 
 - Datei: `./src/Core/GoRequest.php`
-- Zeile: 893
+- Zeile: 899
 - Rueckgabe: `array`
 
 ```
@@ -2621,12 +2882,13 @@ Automatisch generiert am: 2026-12-08 07:10:50
 ### `public setUserPasswordByName($username, $newPassword)`
 
 - Datei: `./src/Core/UserModel.php`
-- Zeile: 268
+- Zeile: 269
 - Rueckgabe: `void`
 
 ```
 /**
  * Hasht das neue Passwort und aktualisiert es anhand des Benutzernamens.
+ * im Adminbereich genutzt
  *
  * @param string $username Exakter Benutzername.
  * @param string $newPassword Neues Klartextpasswort.
@@ -2637,12 +2899,13 @@ Automatisch generiert am: 2026-12-08 07:10:50
 ### `public setUserPasswordById($uid, $newPassword)`
 
 - Datei: `./src/Core/UserModel.php`
-- Zeile: 285
+- Zeile: 289
 - Rueckgabe: `void`
 
 ```
 /**
  * Hasht das neue Passwort und aktualisiert es anhand der Benutzer-ID.
+ * Im Userbereich genutzt
  *
  * @param int $uid Benutzer-ID.
  * @param string $newPassword Neues Klartextpasswort.
@@ -2653,7 +2916,7 @@ Automatisch generiert am: 2026-12-08 07:10:50
 ### `public setUserLimits($username, $startDate, $endDate)`
 
 - Datei: `./src/Core/UserModel.php`
-- Zeile: 303
+- Zeile: 309
 - Rueckgabe: `void`
 
 ```
@@ -2670,7 +2933,7 @@ Automatisch generiert am: 2026-12-08 07:10:50
 ### `public setUserFixedIp($username, $fixedIp)`
 
 - Datei: `./src/Core/UserModel.php`
-- Zeile: 327
+- Zeile: 333
 - Rueckgabe: `void`
 
 ```
@@ -2686,7 +2949,7 @@ Automatisch generiert am: 2026-12-08 07:10:50
 ### `public isFixedIpInUseByOtherUser($username, $fixedIp)`
 
 - Datei: `./src/Core/UserModel.php`
-- Zeile: 377
+- Zeile: 383
 - Rueckgabe: `bool`
 
 ```
@@ -2702,7 +2965,7 @@ Automatisch generiert am: 2026-12-08 07:10:50
 ### `public deleteUser($username)`
 
 - Datei: `./src/Core/UserModel.php`
-- Zeile: 401
+- Zeile: 407
 - Rueckgabe: `void`
 
 ```
@@ -2717,7 +2980,7 @@ Automatisch generiert am: 2026-12-08 07:10:50
 ### `public verifyPassword($uid, $password)`
 
 - Datei: `./src/Core/UserModel.php`
-- Zeile: 414
+- Zeile: 420
 - Rueckgabe: `bool`
 
 ```
@@ -2733,7 +2996,7 @@ Automatisch generiert am: 2026-12-08 07:10:50
 ### `private resolveGroupId($isAdmin)`
 
 - Datei: `./src/Core/UserModel.php`
-- Zeile: 432
+- Zeile: 438
 - Rueckgabe: `int`
 
 ```
@@ -3042,7 +3305,7 @@ Automatisch generiert am: 2026-12-08 07:10:50
 
 ## `./src/Templates/Profiles.php`
 
-### `public index($systems, $isAdmin)`
+### `public index($systems, $isAdmin, $hasClientKey)`
 
 - Datei: `./src/Templates/Profiles.php`
 - Zeile: 28
