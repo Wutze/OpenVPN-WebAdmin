@@ -41,16 +41,20 @@ TARGET_VERSION=""
 START_VERSION=""
 
 load_installation_config() {
-  local config_file="/etc/ovpn/ovpn.conf"
+  local config_file="${1:-/etc/ovpn/ovpn.conf}"
 
-  if [ ! -f "${config_file}" ]; then
+  RENEW_SYSCONFIG="no"
+  if [ ! -e "${config_file}" ] && [ ! -L "${config_file}" ]; then
     warn "Installation configuration not found: ${config_file}"
     info "Using default setup settings"
+    RENEW_SYSCONFIG="yes"
     return 0
   fi
 
+  [ -f "${config_file}" ] && [ -r "${config_file}" ] ||
+    fatal "Installation configuration is not a readable file: ${config_file}"
   # shellcheck disable=SC1090
-  source "${config_file}"
+  source "${config_file}" || fatal "Cannot load installation configuration: ${config_file}"
 }
 
 show_installation_summary() {
@@ -322,6 +326,7 @@ deploy_site_update() {
     --exclude='**/Lang/***' \
     --include='src/***' \
     --include='public/***' \
+    --include='html/***' \
     --filter='P /config/***' \
     --filter='P /storage/***' \
     --filter='P /.env' \
@@ -346,10 +351,17 @@ deploy_site_update() {
   ok "${MSG_UPDATE_OPENVPN_DONE:-OpenVPN scripts updated; config.sh preserved.}"
 }
 
+write_sysconfig() {
+  if [[ "${RENEW_SYSCONFIG}" == "yes" ]]; then
+    local config_file="${1:-/etc/ovpn/ovpn.conf}"
+    write_installation_config "${config_file}" "create"
+  fi
+}
+
 main() {
-  load_installation_config
   require_root
   init_log
+  load_installation_config
   show_header
 
   ensure_cmd whiptail
@@ -365,6 +377,8 @@ main() {
   confirm_update
   update_source_repo
   deploy_site_update
+
+  write_sysconfig
 
   show_section "${MSG_SECTION_DONE:-Finished}"
   ok "${MSG_UPDATE_FINISHED:-Update finished successfully.}"

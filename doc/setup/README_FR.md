@@ -26,6 +26,8 @@ Le programme d'installation est disponible en allemand, en anglais et en frança
 
 Tu peux choisir parmi plusieurs options, qui devraient être suffisamment explicites.
 
+Active le thème sombre facultatif avec `'layout_theme' => 'orbit'` dans `config/config.php`. Sans ce réglage, ou avec `classic`, le thème actuel reste inchangé. Le thème de connexion est choisi séparément avec `loginpath`.
+
 Lors de l'installation, tu peux activer ou désactiver la vérification automatique des versions. Si elle est activée, l'enregistrement TXT de l'hôte configuré (par défaut : `ovpn.361-grad.eu`) est vérifié. Une notification n'apparaît que si l'enregistrement contient une version valide plus récente au format `X.Y.Z`. Le résultat, y compris les erreurs DNS, est mis en cache dans `storage/cache/` pendant 12 heures ; aucun téléchargement ni aucune mise à jour automatique n'est effectué. L'option et l'hôte DNS peuvent être modifiés dans `config/config.php` au moyen de `update_check` et `update_check_dns_host`.
 
 La version installée est déterminée à partir de la clé de version la plus élevée dans `storage/updates/setup-status.json`. Si le fichier est absent ou invalide, aucune notification de mise à jour n'est affichée.
@@ -73,6 +75,8 @@ git pull
 ```
 
 Ton dépôt local situé dans `/opt/openvpn-webadmin-src/` devrait alors être à jour. Ton site web est ensuite mis à jour à partir de ce dépôt. Tes configurations ne sont pas modifiées. Ton propre `style.css` ainsi que tes autres personnalisations sont également conservés.
+
+Le programme d'installation enregistre les chemins dans `/etc/ovpn/ovpn.conf`. La mise à jour lit ce fichier et le crée après une mise à jour réussie s'il est absent ; un fichier existant reste inchangé. Pour les anciens fichiers sans chemin des scripts OpenVPN, le chemin par défaut est utilisé.
 
 En cas d'échec d'une migration, la mise à jour s'arrête. Avant de réessayer, vérifie la base de données et le fichier de statut : en particulier, les instructions DDL MySQL/MariaDB peuvent déjà avoir été exécutées si un fichier SQL échoue partiellement ou si son statut ne peut pas être enregistré. Les fichiers de migration devraient donc pouvoir être relancés autant que possible. Les retours à une version antérieure ne sont pas pris en charge.
 

@@ -26,6 +26,8 @@ Das Setup ist mehrsprachig in Deutsch, Englisch und Französisch aufgebaut. Folg
 
 Du kannst zwischen verschiedenen Optionen wählen, die hoffentlich selbsterklärend sind.
 
+Das optionale dunkle Systemlayout wird in `config/config.php` mit `'layout_theme' => 'orbit'` aktiviert. Ohne diese Einstellung bzw. mit `classic` bleibt das bisherige Layout erhalten. Das Login-Design wird weiterhin separat über `loginpath` gewählt.
+
 Beim Setup kannst du die automatische Versionsprüfung aktivieren oder deaktivieren. Ist sie aktiviert, wird der TXT-Record des konfigurierten Hosts (Standard: `ovpn.361-grad.eu`) geprüft. Ein Hinweis erscheint nur, wenn der Record eine neuere gültige Version im Format `X.Y.Z` enthält. Das Ergebnis wird einschließlich DNS-Fehlern 12 Stunden in `storage/cache/` zwischengespeichert; es gibt keine Downloads oder automatischen Updates. Die Option und der DNS-Host können in `config/config.php` über `update_check` und `update_check_dns_host` angepasst werden.
 
 Die installierte Version wird anhand des höchsten Versionsschlüssels in `storage/updates/setup-status.json` bestimmt. Fehlt die Datei oder ist sie ungültig, wird kein Update-Hinweis angezeigt.
@@ -73,6 +75,8 @@ git pull
 ```
 
 Dein lokales Repository unter `/opt/openvpn-webadmin-src/` sollte damit auf dem aktuellen Stand sein. Anschließend wird deine Webseite aus diesem Repository aktualisiert. Deine Konfigurationen werden dabei nicht verändert. Auch deine eigene `style.css` und weitere Anpassungen bleiben erhalten.
+
+Das Setup speichert die Installationspfade in `/etc/ovpn/ovpn.conf`. Das Update liest diese Datei und erstellt sie nach erfolgreichem Update, falls sie fehlt; eine vorhandene Datei bleibt unverändert. Ältere Dateien ohne OpenVPN-Skriptpfad verwenden dafür den Standardpfad.
 
 Bei einem Migrationsfehler stoppt das Update. Vor einem erneuten Versuch müssen Datenbank und Statusdatei geprüft werden: insbesondere können MySQL/MariaDB-DDL-Anweisungen bereits ausgeführt sein, wenn eine SQL-Datei teilweise fehlschlägt oder der Status nicht gespeichert werden kann. Migrationsdateien sollten daher möglichst wiederholbar sein. Ein Downgrade wird nicht unterstützt.
 
