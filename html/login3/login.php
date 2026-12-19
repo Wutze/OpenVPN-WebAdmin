@@ -40,13 +40,13 @@ $cssVersion = (string) (is_file(__DIR__ . '/login.css') ? filemtime(__DIR__ . '/
 
                     <div class="input-group mb-2">
                         <div class="input-group-prepend">
-                            <span class="input-group-text"><i class="fas fa-user"></i></span>
+                            <span class="input-group-text"><i class="bi bi-emoji-wink"></i></span>
                         </div>
                         <input type="text" class="form-control" name="username" id="username" required autofocus placeholder="<?= Lang::get('_LOGIN_NAME') ?>">
                     </div>
                     <div class="input-group mb-2">
                         <div class="input-group-prepend">
-                            <span class="input-group-text"><i class="fas fa-key"></i></span>
+                            <span class="input-group-text"><i class="bi bi-unlock"></i></span>
                         </div>
                         <input type="password" class="form-control" name="password" id="password" required placeholder="<?= Lang::get('_LOGIN_PASS') ?>">
                     </div>
