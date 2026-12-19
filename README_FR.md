@@ -29,7 +29,7 @@ Connexion utilisateur : test|test
 
 ## Captures d'écran
 
-![Aperçu de la connexion](doc/img/login.png)
+![Aperçu de la connexion](doc/img/login_2.png)
 
 ![Vue d'ensemble de l'administration](doc/img/overview.png)
 

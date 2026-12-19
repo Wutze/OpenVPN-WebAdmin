@@ -29,7 +29,7 @@ User Login: test|test
 
 ## Screenshots
 
-![Login-Vorschau](doc/img/login.png)
+![Login-Vorschau](doc/img/login_2.png)
 
 ![Administrationsübersicht](doc/img/overview.png)
 
