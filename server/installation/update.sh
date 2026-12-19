@@ -41,16 +41,20 @@ TARGET_VERSION=""
 START_VERSION=""
 
 load_installation_config() {
-  local config_file="/etc/ovpn/ovpn.conf"
+  local config_file="${1:-/etc/ovpn/ovpn.conf}"
 
-  if [ ! -f "${config_file}" ]; then
+  RENEW_SYSCONFIG="no"
+  if [ ! -e "${config_file}" ] && [ ! -L "${config_file}" ]; then
     warn "Installation configuration not found: ${config_file}"
     info "Using default setup settings"
+    RENEW_SYSCONFIG="yes"
     return 0
   fi
 
+  [ -f "${config_file}" ] && [ -r "${config_file}" ] ||
+    fatal "Installation configuration is not a readable file: ${config_file}"
   # shellcheck disable=SC1090
-  source "${config_file}"
+  source "${config_file}" || fatal "Cannot load installation configuration: ${config_file}"
 }
 
 show_installation_summary() {
@@ -328,6 +332,13 @@ deploy_site_update() {
     --filter='H *' \
     "${SOURCE_DIR}/" "${DEPLOY_DIR}/" >>"${LOG_FILE}" 2>&1
 
+  if [ -d "${SOURCE_DIR}/html/login4" ]; then
+    mkdir -p "${DEPLOY_DIR}/html/login4" || fatal "Cannot create login4 theme directory."
+    rsync -rt --ignore-existing \
+      "${SOURCE_DIR}/html/login4/" "${DEPLOY_DIR}/html/login4/" >>"${LOG_FILE}" 2>&1 ||
+      fatal "Cannot install login4 theme; see ${LOG_FILE}."
+  fi
+
   php "${SOURCE_DIR}/server/installation/migrate.php" --run "${TARGET_VERSION}" \
     "${DEPLOY_DIR}/storage/updates/setup-status.json" "${SOURCE_DIR}/server/installation/migrations" >>"${LOG_FILE}" 2>&1 ||
     fatal "Database migration failed; see ${LOG_FILE}. Do not repeat non-idempotent SQL without checking the database."
@@ -346,10 +357,17 @@ deploy_site_update() {
   ok "${MSG_UPDATE_OPENVPN_DONE:-OpenVPN scripts updated; config.sh preserved.}"
 }
 
+write_sysconfig() {
+  if [[ "${RENEW_SYSCONFIG}" == "yes" ]]; then
+    local config_file="${1:-/etc/ovpn/ovpn.conf}"
+    write_installation_config "${config_file}" "create"
+  fi
+}
+
 main() {
-  load_installation_config
   require_root
   init_log
+  load_installation_config
   show_header
 
   ensure_cmd whiptail
@@ -365,6 +383,8 @@ main() {
   confirm_update
   update_source_repo
   deploy_site_update
+
+  write_sysconfig
 
   show_section "${MSG_SECTION_DONE:-Finished}"
   ok "${MSG_UPDATE_FINISHED:-Update finished successfully.}"

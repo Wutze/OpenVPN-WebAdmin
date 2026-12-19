@@ -171,6 +171,32 @@ fatal() {
   exit 1
 }
 
+write_installation_config() {
+  local config_file="$1" config_dir temporary
+  config_dir="$(dirname -- "${config_file}")"
+  mkdir -p -- "${config_dir}" || fatal "Cannot create config directory: ${config_dir}"
+  temporary="$(mktemp "${config_dir}/.ovpn.conf.XXXXXX")" ||
+    fatal "Cannot create temporary installation configuration in ${config_dir}"
+  if ! {
+    printf '%s\n' '# OpenVPN-WebAdmin Installation Configuration'
+    printf 'SOURCE_DIR=%q\nDEPLOY_DIR=%q\nOPENVPN_SCRIPTS_DIR=%q\n' \
+      "${SOURCE_DIR}" "${DEPLOY_DIR}" "${OPENVPN_SCRIPTS_DIR}"
+  } > "${temporary}" || ! chmod 0644 "${temporary}"; then
+    rm -f -- "${temporary}"
+    fatal "Cannot save installation configuration: ${config_file}"
+  fi
+  if [ "${2:-replace}" = "create" ]; then
+    if ! ln -T -- "${temporary}" "${config_file}"; then
+      rm -f -- "${temporary}"
+      fatal "Cannot create installation configuration: ${config_file}"
+    fi
+    rm -f -- "${temporary}" || fatal "Cannot remove temporary installation configuration: ${temporary}"
+  elif ! mv -fT -- "${temporary}" "${config_file}"; then
+    rm -f -- "${temporary}"
+    fatal "Cannot save installation configuration: ${config_file}"
+  fi
+}
+
 abort_by_user() {
   fatal "${MSG_ABORTED_BY_USER:-Aborted by user.}"
 }

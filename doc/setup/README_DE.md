@@ -74,6 +74,8 @@ git pull
 
 Dein lokales Repository unter `/opt/openvpn-webadmin-src/` sollte damit auf dem aktuellen Stand sein. Anschließend wird deine Webseite aus diesem Repository aktualisiert. Deine Konfigurationen werden dabei nicht verändert. Auch deine eigene `style.css` und weitere Anpassungen bleiben erhalten.
 
+Das Setup speichert die Installationspfade in `/etc/ovpn/ovpn.conf`. Das Update liest diese Datei und erstellt sie nach erfolgreichem Update, falls sie fehlt; eine vorhandene Datei bleibt unverändert. Ältere Dateien ohne OpenVPN-Skriptpfad verwenden dafür den Standardpfad.
+
 Bei einem Migrationsfehler stoppt das Update. Vor einem erneuten Versuch müssen Datenbank und Statusdatei geprüft werden: insbesondere können MySQL/MariaDB-DDL-Anweisungen bereits ausgeführt sein, wenn eine SQL-Datei teilweise fehlschlägt oder der Status nicht gespeichert werden kann. Migrationsdateien sollten daher möglichst wiederholbar sein. Ein Downgrade wird nicht unterstützt.
 
 Es ist dein System - verändere es, wie du möchtest. ;)

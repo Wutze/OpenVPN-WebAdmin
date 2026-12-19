@@ -74,6 +74,8 @@ git pull
 
 Ton dépôt local situé dans `/opt/openvpn-webadmin-src/` devrait alors être à jour. Ton site web est ensuite mis à jour à partir de ce dépôt. Tes configurations ne sont pas modifiées. Ton propre `style.css` ainsi que tes autres personnalisations sont également conservés.
 
+Le programme d'installation enregistre les chemins dans `/etc/ovpn/ovpn.conf`. La mise à jour lit ce fichier et le crée après une mise à jour réussie s'il est absent ; un fichier existant reste inchangé. Pour les anciens fichiers sans chemin des scripts OpenVPN, le chemin par défaut est utilisé.
+
 En cas d'échec d'une migration, la mise à jour s'arrête. Avant de réessayer, vérifie la base de données et le fichier de statut : en particulier, les instructions DDL MySQL/MariaDB peuvent déjà avoir été exécutées si un fichier SQL échoue partiellement ou si son statut ne peut pas être enregistré. Les fichiers de migration devraient donc pouvoir être relancés autant que possible. Les retours à une version antérieure ne sont pas pris en charge.
 
 C'est ton système : modifie-le comme tu le souhaites. ;)
