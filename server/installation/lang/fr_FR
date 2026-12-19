@@ -58,7 +58,7 @@ MSG_SOURCE_DIR="Repertoire source local"
 MSG_DEPLOY_DIR="Repertoire cible pour WebAdmin"
 MSG_WEB_OWNER="Utilisateur proprietaire du repertoire web"
 MSG_WEB_GROUP="Groupe proprietaire du repertoire web"
-MSG_LOGIN_THEME="Theme login (login1/login2/login3)"
+MSG_LOGIN_THEME="Theme login (login1/login2/login3/login4)"
 MSG_SITETOOLS="Chemin local sitetools (pas d'URL externe)"
 MSG_SITETOOLS_EXTERNAL_FORBIDDEN="Les URL sitetools externes sont interdites pour la confidentialite."
 

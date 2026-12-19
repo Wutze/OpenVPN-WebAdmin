@@ -58,7 +58,7 @@ MSG_SOURCE_DIR="Local source directory"
 MSG_DEPLOY_DIR="Target directory for WebAdmin"
 MSG_WEB_OWNER="Owner user for web directory"
 MSG_WEB_GROUP="Owner group for web directory"
-MSG_LOGIN_THEME="Login theme (login1/login2/login3)"
+MSG_LOGIN_THEME="Login theme (login1/login2/login3/login4)"
 MSG_SITETOOLS="Local sitetools path (no external URL)"
 MSG_SITETOOLS_EXTERNAL_FORBIDDEN="External sitetools URLs are blocked for privacy reasons."
 
