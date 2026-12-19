@@ -19,6 +19,20 @@ User Login: test|test
 
 ---
 
+### Update information: Version 2.0.x to 2.1.0
+
+Due to changes to the update procedures, please follow these steps once to update
+
+```bash
+cd /opt/openvpn-webadmin-src
+git pull
+./openvpn-webadmin-src/server/installation/update.sh
+```
+
+Then follow the instructions. In future, the script will automatically update the update script as well.
+
+---
+
 ## Setup documentation
 
 [🇩🇪 German documentation](doc/setup/README_DE.md)
